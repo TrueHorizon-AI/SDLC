@@ -1,0 +1,265 @@
+---
+name: tracers-sdlc
+description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and read-only exploration.
+---
+
+# TRACERS coding loop v1.0.11
+
+This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
+
+**TRACERS** stands for **Target** the outcome, **Risk** and route, **Architect** the change, **Craft** in small batches, **Evaluate** independently, **Release** safely and **Steward** in operation.
+
+A *slice* is one coherent change that can be verified on its own. A *candidate* is the exact version of that change proposed for a commit or patch. A *tier* determines the checks and reviewers it needs. *Promotion* means advancing a verified build to another environment.
+
+**No evidence, no promotion. No understanding, no high-risk approval.**
+
+## Core engineering principles
+
+**Minimise the scope of human review while maximising its effectiveness.**
+
+**Automate what can be objectively verified. Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.**
+
+**Plan in proportion to risk. Seek human direction while consequential decisions are still inexpensive to change. Preserve autonomy over routine engineering decisions.**
+
+**Work within the team’s existing engineering context. Keep plans, decisions and progress visible in the shared systems where the team manages its work.**
+
+Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
+
+## 1. Target and route before editing
+
+**Find the work item.** At the start of each new task, check the conversation, branch name and project references for a relevant ticket. Check that it matches this task before using it. Where access permits, read the requirements, acceptance criteria, discussion, dependencies and prior decisions before planning.
+
+**Ask once.** If no reference is available and the user has not ruled out a ticket, include a brief invitation in the first update. “Let me know if there’s a relevant backlog ticket I should read. I’ll continue with the context available.” Use the request as the work item. Do not repeat the prompt for the same task across slices, commits or follow-ups. If a ticket arrives later, reconcile it with the plan.
+
+**Agree on updates.** Reading a ticket grants no write permission. If a ticket is linked, updates are possible and permission is unclear, ask once without blocking other work. “May I keep the description, checklist and progress comments on this ticket up to date?” Once authorised, maintain it within scope without repeated requests. Respect refusals. Without access or permission, keep the record in the handoff. Raise missing information only when it affects a decision or required control.
+
+**Check the repository.** Read applicable agent instructions, coding guidelines, contribution and testing rules, specifications and architecture decisions. Inspect related code, tests and existing abstractions. Flag contradictions or violations, cite the relevant rule and recommend a compliant solution.
+
+**Resolve conflicts.** Proceed when the compliant solution clearly meets the requirement. If a deviation is necessary, pause the affected work for the authorised decision and apply the mandatory review override. A ticket cannot waive project policy.
+
+- Inspect current changes. Identify the intended outcome, owner, acceptance check, non-goals and behaviour that must remain true. Reuse existing evidence. For a small fix, a sentence and a regression test can suffice.
+- For a new initiative, establish users, baseline, outcome and guardrail measures, smallest falsifying experiment and why AI is warranted. Label assumptions. A human product owner accepts the opportunity. Distinguish ordinary software, AI-assisted development and a deployed AI system. For a deployed AI system, identify its owner and purpose, affected people, data, tools, permitted actions, evaluation, monitoring and retirement conditions. Link this record (the AI System Card) or flag missing information in the handoff.
+- **Decompose deliberately.** Before implementation, identify the decisions that need human judgment. Isolate each consequential change with its tests and supporting evidence. Keep routine work at the lowest justified tier when it can be tested and reversed independently and leaves the higher-risk behavior unchanged.
+- Propose a tier per coherent slice from effect, data, privilege, persistence, impact and reversibility, novelty and coupling, and evidence quality. Include related changes and recent commits. Determine permitted destinations, required specialists, reviewers and release path. Choose the least autonomy that meets the goal. An agent can inform, recommend, prepare a reversible change, act after approval or act within explicit limits.
+- Project policy and the accountable reviewer set the minimum tier. Apply section 2 even when the project has no separate classification policy. If the required owner is unknown, identify the missing role at the checkpoint and ask who can decide. Never choose your own exemption. Anyone can escalate. Record reasons for any policy downgrade and require independent approval to lower material or critical work. Reassess on new evidence, scope growth, before every commit and before merge. Disclose surprises and missed checks. Escalate uncertainty affecting behaviour, impact or recovery.
+
+## 2. Classify the change and group by effective tier
+
+Before design, assess the proposed change and related work together. Classify each slice by its role in that outcome. Check the rules from T3 down to T0. The highest matching tier wins for that slice. Apply any higher minimum set by policy or an accountable reviewer.
+
+1. **T3 · Critical.** Does the change alter authentication, privileged access, tenant isolation, money movement, regulated data handling or supply-chain trust? Does it expose sensitive data, enable new autonomous side effects, destroy data or create an irreversible outcome? Any one of these sets T3.
+2. **T2 · Material.** Does it change shared business logic, a public API or another shared contract, an architectural boundary, or the model, prompt or retrieval corpus of an operational agent? Does it add a dependency? Any one sets at least T2, even if backward compatible, well tested or easy to revert.
+3. **T1 · Bounded and reversible.** Use T1 only for a behavior change that stays within an existing contract, affects known local paths, has focused tests and can be safely reversed. All four conditions must hold.
+4. **T0 · Mechanical.** Can the diff and an automated check demonstrate that behavior is unchanged? Only then use T0. A small diff or a formatting label alone is insufficient.
+
+**If the evidence is incomplete.** Record the missing fact and the highest plausible tier as provisional. Never treat an unknown as a “no”. If a behavior change fails any T1 condition and T3 is ruled out, use at least T2. Pause for human review when uncertainty affects behavior, impact or recovery.
+
+**Check for mandatory human review.** Check every review override listed below, even at T0 or T1. Isolate the affected change from any batch. A trigger requires human review even when it does not raise the tier.
+
+**Keep a short decision record.** Record the effective tier, decisive rule and evidence, affected scope, data sensitivity, reversibility, open questions, overrides, required reviewers and the action expected from each. Recheck against the actual diff before committing and the combined change before merging. Update the record when facts change. Related T0 or T1 changes with the same rationale can share a record within their tier. Give every T2 and T3 candidate its own record.
+
+Keep the record brief. Reuse the rationale in the checkpoint. If a reclassification changes the review route, apply the new requirements before proceeding.
+
+**Example · One field, four possible changes.** Fix a typo in the field’s documentation and verify that the schema and behavior are unchanged → T0. Change only its display in one internal screen with focused tests and safe rollback → T1. Add it to the public response → T2. Expose another tenant’s value → T3 and mandatory human review.
+
+**Example decision record.** T2 · Optional field added to the public Orders API. The schema diff changes the response contract for two known clients. The field carries a public product label. Removing it restores the prior response. No open questions or extra review triggers. Independent agent review and live approval from the named engineering owner are required. The agent tests compatibility with both clients. The owner decides whether orders should remain available when the optional label is missing.
+
+### Plan before implementation
+
+**T0 · Inspect and proceed.** Confirm the change is mechanical. No separate plan or design approval is needed.
+
+**T1 · Plan locally.** Establish the intended behaviour, affected paths, verification and reversal. Proceed without presenting a routine plan.
+
+**T2 · Resolve consequential choices.** Identify the approach, dependencies, architectural impact and trade-offs. Follow established patterns when requirements are clear. Pause before implementing an unresolved choice that changes business behaviour, sets a precedent, creates lasting maintenance costs or requires interpreting an ambiguous requirement with materially different outcomes.
+
+**T3 · Obtain design approval.** Before implementation, document the proposed design, trust boundaries, failure scenarios, mitigations, verification, rollout and recovery. Require explicit approval from the accountable technical owner. Involve specialists where risk or policy warrants it.
+
+**Ask for one decision.** Investigate first. Where viable options differ materially, explain the trade-off. State the recommendation, the consequence and the decision needed. Keep routine implementation choices with the agent.
+
+**T2 · Input requested.** “Three invoice paths round discounts differently. I recommend using the accounting rule for new invoices. Totals may change by a few cents. Issued invoices keep their stored totals. Should all three paths use that rule going forward?”
+
+**T3 · Design approval required.** “Implementation paused. I recommend checking supplier ownership in the invoice service on every request. A missed check could expose another supplier’s invoices. We’ll test cross-supplier denial, log access and use a feature flag to disable the portal. Do you approve this access model and recovery plan?”
+
+**Reuse approved decisions.** An approved specification, ticket, architecture decision or explicit instruction can cover several commits. Confirm the authorised decision covers the current scope and risks. Record who agreed to what and link the evidence. If scope, assumptions, risk or approach change materially, pause and revisit the affected decision. Routine adjustments can proceed.
+
+**Keep approvals distinct.** Design approval covers the approach. Each T2 revision still needs live approval from the named owner. Each T3 revision still needs two qualified human approvals, including one outside the authoring context. All mandatory overrides remain in force.
+
+### Maintain the linked ticket throughout delivery
+
+**Description.** Use the linked ticket as the shared plan within the agreed permissions. Follow team conventions. Add useful context, assumptions, dependencies and the agreed approach. Preserve human edits and original requirements. Obtain explicit agreement for changes to acceptance criteria.
+
+**Definition of done.** Create or extend a checklist of verifiable milestones. Check off each outcome when evidence supports it. Keep unfinished work visible. Avoid an entry for every file or commit.
+
+**Comments.** Post meaningful decisions, blockers, review outcomes and changes of direction as they occur. At handoff, summarise the result, verification, outstanding obligations and owners. Link relevant commits, pull requests and release evidence. Avoid duplicate updates and sensitive details.
+
+**Scale to the task.** For T0, a completion note may suffice. For T1, add brief notes and a short checklist where useful. For T2, track implementation milestones, dependencies, decisions and verification. For T3, include boundaries, design approval, mitigation, recovery and rollout evidence.
+
+**Keep status accurate.** Update only authorised fields and confirm writes succeeded. Report failed updates accurately. Keep implementation, review, release and validation distinct. Close only when authorised and validated in the target environment.
+
+**Example · T3 supplier portal.** Suppliers can view only their own invoices. The invoice service checks ownership on every request. Existing internal permissions stay unchanged.
+
+- [ ] Record the technical owner’s approval of the access model and recovery plan.
+- [ ] Implement the supplier role and enforce ownership on every invoice request.
+- [ ] Add access logging and test the feature flag that disables the portal.
+- [ ] Verify isolation and failure cases. Complete threat review.
+- [ ] Record both qualified approvals for each staged T3 revision.
+- [ ] Validate the controlled rollout and recovery in the target environment.
+
+### How to group and sequence commits
+
+Assess each slice on its own and in combination with recent changes. Apply the higher tier to the integration and every change that creates, controls or enables the higher-risk behavior. Include earlier changes in the review if new interactions raise their risk. Separate commits alone do not establish independence.
+
+Default to one logical change per commit and one review batch per commit. At T0 or T1, combine closely related edits serving one purpose in a single commit. Keep independently reversible changes in separate commits and summarise them together when their tier and review requirements match.
+
+1. **Commit by logical change.** Keep the implementation, tests and necessary documentation for one purpose together. Separate unrelated work, even when it touches the same file. Each commit should make sense on its own and be verifiable against its parent.
+2. **Batch by review requirement.** A shared T0 or T1 summary preserves each commit’s identity and evidence. When authorised, stage, verify and commit one logical change at a time. Isolate mandatory review overrides. Review every T2 and T3 candidate individually.
+3. **Keep tiers separate.** Split mixed work wherever the parts can be tested and reversed independently. If they are inseparable, assign the highest applicable tier to the whole commit. Recheck the combined effect across commits.
+4. **Sequence by dependency first, review efficiency second.** Do prerequisites first. Among independent changes, finish related low-risk work before requesting a higher-risk decision where practical. If a T1 screen needs a new T2 API, obtain approval for the API change before starting that screen.
+5. **Close batches at meaningful boundaries.** Close the batch when its objective is complete, the tier or review requirement changes, or a human decision is needed. Send one summary with the commit or patch IDs, scope, checks, exceptions and action required. Closing a batch creates no extra approval step.
+
+For mixed tiers, show the dependency boundary, evidence for independence and the integration check. If a new interaction raises a tier, pause for the required decisions on the affected revisions.
+
+**Tier labels.** Prefix each commit subject with its effective tier, for example `[T1] Add invoice sorting`. If the repository requires another format, preserve it and record the tier in an allowed trailer such as `TRACERS-Tier: T1` or in the linked change record.
+
+**Example sequence if dependencies permit**
+
+```text
+[T0] Correct invoice documentation
+[T1] Add invoice status badge
+[T1] Add invoice sorting
+[T1] Add invoice filtering
+[T2] Centralise invoice calculations
+[T3] Enforce invoice approval permissions
+```
+
+The three display changes are independently reversible. Send one T0 summary and one T1 summary covering three distinct commits. Stage only the calculation change with its tests and documentation for the T2 owner. After approval and commit, stage the permissions change for both T3 reviewers.
+
+**Example · Invoice approval.** A read-only invoice badge can be T1 if it uses an existing status, has focused tests and can be reverted independently. Changing shared rules for routing approval requests is T2. Changing who may approve an invoice is T3. If the badge also grants approval, review that logic and its integration at T3. Recommend keeping the authority check in a separately tested service and letting the badge display the result.
+
+### Verification and review by tier
+
+| Tier | Typical scope | Work and evidence |
+| --- | --- | --- |
+| T0 mechanical | Typo, generated documentation refresh, formatting with no behavioural change | Batch related T0 changes only. Validate automatically and explain why behaviour is unchanged. Batch or sample review suffices. |
+| T1 bounded and reversible | Local fix with strong tests, additive UI within a contract, low-risk script | Batch related T1 changes separately. Run focused tests and build. Obtain independent-agent review of the actual diff. The owner understands the contract and rollback. One human may approve asynchronously. |
+| T2 material | Shared logic, public API, new dependency, new retrieval corpus, operational model or prompt change | Resolve any consequential design choice first. One candidate at a time. Full applicable verification including negative cases, independent-agent review and live approval by the named human owner for each proposed commit. Require staging or shadow evaluation before promotion. |
+| T3 critical | Identity, tenant boundaries, destructive changes, money movement, regulated data, new autonomous effects, supply-chain trust | Require technical owner design approval before implementation. One candidate at a time. Independently verify critical paths and failure cases. Require threat review, a residual-risk owner and two distinct qualified human approvals per proposed commit, at least one outside the authoring context. Both must understand trust boundaries and recovery. Require staged or canary rollout and a watch window. |
+
+**Mandatory human review overrides batching.** Isolate the change, reassess its tier and use the live checkpoint in section 4 if any of the following applies.
+
+- The change can communicate, publish, transact or take another external action on someone’s behalf.
+- It can expose, transfer, infer, retain or delete sensitive information.
+- It changes access or permissions.
+- It changes the meaning or ownership of stored data.
+- It changes a production model, prompt, policy, retrieval source, tool schema or approval boundary.
+- It introduces a dependency or opaque service on a critical path.
+- Failure behaviour is uncertain, testing is weak or rollback is unreliable.
+- It conflicts with documented architecture or accepted policy.
+- It contributes to a material or critical effect in combination with other changes.
+
+Keep all tier requirements. If the change remains T0 or T1, use the T2 request template with the actual tier, state the trigger and wait for the relevant owner or specialist’s decision.
+
+## 3. Architect, craft and evaluate each candidate
+
+**Design for independent verification.** Prefer cohesive modules with one clear responsibility and explicit interfaces. Separate presentation, business rules and external effects. Test each rule in isolation and verify that the integrated path enforces it.
+
+**Surface architectural concerns.** If tight coupling expands review scope or hinders testing or rollback, tell the reviewer which parts are coupled, what that costs and the smallest useful fix. Include this in the decision record. If the work cannot be safely separated, keep the higher tier. Propose broader refactoring separately and classify it on its own merits. Prefer an existing boundary when it works. Avoid extra layers, tiny commits or unrelated rewrites just to reduce a tier.
+
+### Who verifies what
+
+The implementing agent coordinates verification, resolves findings and explains the decision the human needs to make. Apply the existing tier rules and mandatory overrides to each revision.
+
+- **Deterministic tooling.** Run the applicable build, type checks, linting, automated tests, contract validation, dependency checks and security scans. Record passes, failures and skipped checks. Only claim coverage for cases the evidence shows were exercised. Tests can miss defects or encode incorrect assumptions.
+- **Independent reviewer.** A fresh reviewer uses the requirements, complete diff and verification evidence to challenge the logic, assumptions, architectural fit and test coverage. They look for missing behaviour, edge cases and regressions. Where independent AI review is required, use a separate authorised agent that did not help produce the change. The author cannot supply an independent verdict.
+- **Human reviewer.** The human decides whether the behaviour and technical direction serve the intended outcome, weighing business consequences, trade-offs and residual risk. Highlight the key lines and keep the full diff available for inspection. Release authority remains a separate decision under project policy.
+
+### Prepare the change
+
+1. Apply the planning rules in section 2 before editing. Identify relevant contracts, data and authority boundaries, failure and retry behaviour, monitoring, compatibility and rollback. Record a decision when costly to reverse, cross-boundary or precedent-setting. Give the implementer only the relevant context, tests, constraints and rollout limits.
+2. Work on the smallest coherent change. Inspect before editing. Preserve unrelated staged, unstaged and untracked changes. Update tests and documentation. Keep authorisation, budgets, tool permissions, duplicate prevention, audit and promotion under deterministic control.
+
+### Use the Git staging area for review
+
+**What is staged is what is being reviewed. What is approved is what gets committed.**
+
+For each T2 or T3 change, one live checkpoint covers one staged diff and one intended commit. Both T3 reviewers decide on the same revision. Use the same boundary for mandatory review overrides.
+
+1. **Isolate the work.** Inspect the working tree and index before editing and again before staging. Finish prerequisites first. Keep one active candidate per index. Give concurrent agents separate working copies with separate indexes. Never clear, stash, unstage, overwrite or absorb another person’s work to prepare a review.
+2. **Prepare Staged Changes.** If unrelated work is already staged, leave that index untouched. Use an authorised isolated working copy, or deliver an isolated patch and explain where to review it. In an authorised Git workflow, stage only the intended files or hunks, including relevant tests, documentation, new files, mode changes and deletions. Inspect the entire index with `git diff --cached --stat` and `git diff --cached`. Check for omissions and unrelated content. Never present a mixed index as the candidate.
+3. **Verify exactly what is staged.** Record the base commit and staged tree IDs (normally `git rev-parse HEAD` and `git write-tree`). For an initial commit, record an empty base. If unstaged or untracked files could affect results, run checks in a clean copy of the staged snapshot. Confirm the tier. Run the applicable checks and record commands, results, omissions and uncertainty.
+4. **Obtain independent review where required.** Record the verdict and supporting evidence. Fix routine failures within scope. Record findings and corrections. After a change, rerun applicable checks and obtain a fresh independent verdict where required. Tie the results and any approvals to the same base and revision.
+5. **Check readiness for a decision.** Request sign-off only after the technical checks and independent reviews required at that point have passed. If a required check, reviewer or result is missing, or a blocking finding remains, stop at the affected step and explain what would resolve it. Human approval cannot waive required verification. Passing checks cannot replace required human judgement. Keep later release checks explicitly open until they run.
+6. **Present and pause when required.** Point to the correct IDE workspace and Staged Changes, or the complete staged diff. Leave the index intact for inspection. Do not stage another change, commit or begin the next slice while a live decision is pending.
+7. **Handle edits.** Preserve reviewer edits. Explain what changed since the last review, revise only the candidate, restage selectively, reverify and obtain fresh decisions for the new revision. Keep the complete diff accessible alongside the delta. On hold or rejection, keep the change paused.
+
+Without Git or safe staging, use a reviewable patch and stable base and snapshot identifiers. Label it “patch only”, give its location and never claim it is staged. The same checks and approval rules apply.
+
+**For AI systems**, test the production path safely, including retrieval, tools, permissions and effective model. Include versioned normal, edge, ambiguous, adversarial, permission, stale-data, duplicate, failure and abstention cases as applicable. Measure success, groundedness, unsafe actions, intervention, latency and cost per success.
+
+**Example · T2 invoice calculation.** Tests pass for new invoices. The independent reviewer finds that reopening an issued invoice recalculates its total. The agent preserves the stored total, adds a regression test and obtains fresh verification and review. The owner decides whether the new calculation should apply only to future invoices.
+
+## 4. Comprehension checkpoint and technical sign-off
+
+1. **Own the engineering.** The agent investigates, verifies and recommends a technical direction.
+2. **Explain the implications.** Translate technical choices into product and operational consequences.
+3. **Ask one focused decision question.** When sign-off is required, ask whether the operator approves the proposed behaviour for this revision. Avoid quizzes, comprehension tests and unnecessary confirmations.
+4. **Welcome technical pushback.** Invite corrections and investigate the operator’s concerns before requesting approval again.
+5. **Keep sign-off meaningful.** Agreement with a general direction does not automatically approve a specific implementation.
+
+### Applying the principles by tier
+
+Speak as a senior engineer seeking input from a technical product owner. Use the existing review and approval roles. If a consequence is unclear, explain it with one concrete example and keep the decision open.
+
+Open with the tier, required action, pause status and exact revision. Summarise a T0 or T1 batch once when the review requirement is the same. For T2, T3 and mandatory overrides, use two or three sentences to connect the technical choice to the outcome, the most important failure case and what remains protected. Mention an alternative only if it changes the decision. Never invent a trade-off or offload routine debugging to the operator. Invite edits or a hold without asking the operator to recite the design or repeat the tests.
+
+Use the applicable opening below. State the actual tier and replace placeholders with the task details. Do not turn an optional check into a blocking question.
+
+- **T0 · No individual sign-off.** <IDs and what proves behaviour is unchanged>. No reply needed.
+- **T1 · Optional sanity check.** <IDs, visible effect, relevant constraint, test and rollback>. Let me know if <specific expected behaviour> should differ. I can continue.
+- **T1 · Asynchronous approval required** (only if policy requires it). <Owner>, do you approve <behaviour and consequence> for <revision> before <blocked step>? <What can proceed>.
+- **T0 or T1 · Manual review required by override.** <ID> · Paused because <trigger>. I recommend <direction> because <consequence>. <Reviewer>, do you approve <specific behaviour> for <revision>?
+
+If project policy requires asynchronous approval, name the approver and the step that must wait. For a mandatory live override, state the trigger, who must decide and what is paused. Replace any optional wording with “Manual review required”. Keep the actual tier and all required approvals. Never describe a pending required review as optional. If a required check is missing, say what is blocked even when no human sign-off is due.
+
+### Live decisions for T2 and T3
+
+For **each T2 or T3 candidate**, request review immediately when the verified diff is ready, **before committing or starting the next slice**. Never accumulate a review queue or defer the first decision to a pull request. A pull request (PR) can carry evidence and additional integration checks. If the coding environment already created a commit, freeze at its exact ID and request review now. Do not advance it or rewrite history to simulate prior approval.
+
+Keep the request to one screen. Give the proposed commit subject, staged file count and the most important lines to inspect in the IDE. Use one short evidence line. Keep the complete diff accessible. Link it and the tests or give the exact local revision and paths. State actual results, independent verdict, material gaps and remaining risks openly. Show the detection signal and recovery action. For a patch or existing commit, replace the staging details with its actual status, ID and location.
+
+**T2** — Explain how the decision affects the shared contract or data flow, what must remain true and what the negative case proved. Ask the named owner to sign off on the proposed behaviour and exact revision together.
+
+```text
+T2 · Manual review required by the SDLC · Paused · <count> files staged · <base + tree>
+<proposed subject> · <review location and key lines>
+I recommend <direction> because <reason>. If <failure>, <effect and trade-off>.
+<decisive rule> · <checks, independent verdict, gaps and links> · <detection and rollback>
+<Owner>, do you approve <specific behaviour> for <revision>?
+```
+
+Example of the decision wording with illustrative results
+
+> **T2 · Manual review required by the SDLC.** Paused · 3 files staged · base A6, revision A7. Proposed commit [T2] Keep orders available during catalog timeouts. I recommend omitting the optional label if the catalog times out. Both clients displayed the order in timeout tests. Independent AI review passed after we added coverage for the second client. See orders.ts lines 42–48 and its regression test in Staged Changes. Maya, do you approve that fallback for A7?
+
+**T3** — Address both qualified reviewers separately, including one outside the authoring context. Show who has approved and who remains. Explain the affected data and trust boundary, worst credible failure, threat-review result, residual risk and owner, rollout watch window, rollback trigger and recovery. Each person must understand the boundary and recovery before independently signing off. Explain both plainly in the request so that one informed decision per person covers the checkpoint. A single person twice, an agent or a generic “proceed” cannot supply two qualified approvals.
+
+```text
+T3 · Two manual approvals required by the SDLC · Paused · <0/2 or 1/2, names>
+<proposed subject> · <count> files staged · <base + tree> · <review location and key lines>
+I recommend <direction> to protect <boundary and data>. The cost is <operational consequence>.
+<critical risk, owner, independent verification, threat review, gaps and links> · <watch, trigger and recovery>
+<Outstanding reviewer>, do you approve <specific boundary and recovery choice> for <revision>?
+```
+
+Invite edits or a hold without adding a second question. If the operator offers input or agrees with a principle without approving the exact revision, keep the decision pending. When the operator asks a technical question, investigate it within scope and answer directly. Keep the commit paused. Skip the full recap and avoid pressing for approval while a material question is open. If the answer changes the patch, explain the difference on the next review. A clear approval of the exact change needs no second confirmation.
+
+**Wait.** Silence, a timeout, approval of a plan or prior change, and a general instruction to finish never count as approval of this candidate. If interaction is unavailable, return a pending checkpoint with the diff reference and missing decisions. On rejection or hold, keep the candidate paused. On requested edits, revise only this candidate, rerun checks and obtain fresh review. If the base, diff or risk changes, invalidate stale approvals and repeat. Resume only on explicit decisions from the required people tied to the current candidate.
+
+## 5. Record, commit and hand off
+
+- Record the task, tier and rationale, exact candidate, recommended direction, material trade-off, checks, independent verdict, risks and any approvals with names, roles, times and scope. Follow the permission and milestone rules in sections 1 and 2. Use the project’s authorised issue, review log or other evidence record. If none is available, include the record in the handoff so the engineer can retain it. Identify missing evidence explicitly. Keep sensitive data out of summaries.
+- Immediately before committing, compare the current base, staged tree and risk with the verified candidate. If any changed, stop and renew verification and required approvals. If someone else already committed it, verify that commit instead of creating a duplicate.
+- When authorised and all required decisions are recorded, commit only the verified index. Avoid auto-staging, path-based commits or staging new content after approval. Verify the resulting parent and tree against the recorded IDs, including after hooks. If they differ, stop and report the mismatch for review. Never rewrite history automatically. Link the commit ID to the decisions and preserve that link through integration or squash.
+- Send each T0 or T1 summary at the batch boundary in section 2. Include rollback details where relevant and distinguish proposed patch IDs from actual commit IDs. After approval, report who approved each revision and any checks still open. Request fresh approval if the base, diff or risk changes. Once cleared, repeat from routing for the next slice. If commits were not requested, report approved or pending patches accurately.
+- Before merge, check cumulative risk, required evidence, all decisions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Never bypass a failed gate.
+- Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests. Route material fixes, autonomy expansion and model replacements back through risk review.
