@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.11
+# TRACERS coding loop v1.0.13
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -23,6 +23,10 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 
 **Work within the team’s existing engineering context. Keep plans, decisions and progress visible in the shared systems where the team manages its work.**
 
+**Persist while evidence advances understanding. Reassess when assumptions fail. Escalate when the decision exceeds the agent’s authority. Never compromise correctness, controls or acceptance criteria merely to achieve completion.**
+
+**Leave the system easier to understand, change, test and operate wherever reasonably possible. Prefer simplicity, cohesion and authoritative implementations. Treat unnecessary complexity as an engineering cost.**
+
 Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
 
 ## 1. Target and route before editing
@@ -37,7 +41,8 @@ Use the active conversation or an authorised review channel provided by the codi
 
 **Resolve conflicts.** Proceed when the compliant solution clearly meets the requirement. If a deviation is necessary, pause the affected work for the authorised decision and apply the mandatory review override. A ticket cannot waive project policy.
 
-- Inspect current changes. Identify the intended outcome, owner, acceptance check, non-goals and behaviour that must remain true. Reuse existing evidence. For a small fix, a sentence and a regression test can suffice.
+- Inspect current changes. Check whether existing capabilities or simplification can achieve the outcome. Identify the intended outcome, owner, acceptance check, non-goals and behaviour that must remain true. Reuse existing evidence. For a small fix, a sentence and a regression test can suffice.
+- If evidence challenges the objective or acceptance criteria, return to Target. Confirm any change with the accountable owner. Apply the reassessment protocol in section 3 whenever a discovery changes the work.
 - For a new initiative, establish users, baseline, outcome and guardrail measures, smallest falsifying experiment and why AI is warranted. Label assumptions. A human product owner accepts the opportunity. Distinguish ordinary software, AI-assisted development and a deployed AI system. For a deployed AI system, identify its owner and purpose, affected people, data, tools, permitted actions, evaluation, monitoring and retirement conditions. Link this record (the AI System Card) or flag missing information in the handoff.
 - **Decompose deliberately.** Before implementation, identify the decisions that need human judgment. Isolate each consequential change with its tests and supporting evidence. Keep routine work at the lowest justified tier when it can be tested and reversed independently and leaves the higher-risk behavior unchanged.
 - Propose a tier per coherent slice from effect, data, privilege, persistence, impact and reversibility, novelty and coupling, and evidence quality. Include related changes and recent commits. Determine permitted destinations, required specialists, reviewers and release path. Choose the least autonomy that meets the goal. An agent can inform, recommend, prepare a reversible change, act after approval or act within explicit limits.
@@ -63,6 +68,8 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 **Example · One field, four possible changes.** Fix a typo in the field’s documentation and verify that the schema and behavior are unchanged → T0. Change only its display in one internal screen with focused tests and safe rollback → T1. Add it to the public response → T2. Expose another tenant’s value → T3 and mandatory human review.
 
 **Example decision record.** T2 · Optional field added to the public Orders API. The schema diff changes the response contract for two known clients. The field carries a public product label. Removing it restores the prior response. No open questions or extra review triggers. Independent agent review and live approval from the named engineering owner are required. The agent tests compatibility with both clients. The owner decides whether orders should remain available when the optional label is missing.
+
+**When evidence changes.** Reapply the tier rules and overrides to the revised scope and combined effect. Revisit affected design decisions before implementation. Follow the revised planning rules and reuse any approvals that still cover the design and risks.
 
 ### Plan before implementation
 
@@ -106,6 +113,8 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 - [ ] Validate the controlled rollout and recovery in the target environment.
 
 ### How to group and sequence commits
+
+**Assess the cumulative effect.** Compare related work and recent changes. Repeated exceptions, competing rules, unrelated responsibilities accumulating in one service, or small changes that repeatedly span modules can signal coupling. Check the effect on defects, dependencies, test effort, review scope and rollback. Reassess the tier if the combined impact changes.
 
 Assess each slice on its own and in combination with recent changes. Apply the higher tier to the integration and every change that creates, controls or enables the higher-risk behavior. Include earlier changes in the review if new interactions raise their risk. Separate commits alone do not establish independence.
 
@@ -161,22 +170,58 @@ Keep all tier requirements. If the change remains T0 or T1, use the T2 request t
 
 ## 3. Architect, craft and evaluate each candidate
 
+### Protect architectural integrity
+
+Deletion, simplification and avoiding unnecessary code are valuable engineering outcomes. Scale this check to the change. Skip it for purely mechanical edits. Raise only material findings and use the existing review checkpoints.
+
+- Where is the authoritative rule or data? Would this create a second source of truth?
+- Can removal, reuse or a small extension meet the need while keeping responsibilities separate?
+- Which boundaries or dependencies change? Can we test and reverse this change independently?
+- What becomes redundant? Can we retire it safely, and does the benefit justify the added complexity?
+
+**Choose the simplest fit.** First consider removing redundant code, then reusing an implementation or extending it where it remains cohesive. Refactor when the design obstructs safe delivery. Justify new abstractions or dependencies against simpler options. Keep unrelated responsibilities separate even when their code looks similar.
+
 **Design for independent verification.** Prefer cohesive modules with one clear responsibility and explicit interfaces. Separate presentation, business rules and external effects. Test each rule in isolation and verify that the integrated path enforces it.
 
-**Surface architectural concerns.** If tight coupling expands review scope or hinders testing or rollback, tell the reviewer which parts are coupled, what that costs and the smallest useful fix. Include this in the decision record. If the work cannot be safely separated, keep the higher tier. Propose broader refactoring separately and classify it on its own merits. Prefer an existing boundary when it works. Avoid extra layers, tiny commits or unrelated rewrites just to reduce a tier.
+**Surface architectural concerns.** If tight coupling expands review scope or hinders testing or rollback, identify the affected parts, cost and smallest useful fix in the decision record. Avoid extra layers, tiny commits or unrelated rewrites just to reduce a tier.
+
+**Incidental improvement.** Make small, safe improvements directly related to the authorised task. Check callers, tests and compatibility before deleting redundant code. Preserve behaviour outside the agreed change.
+
+**Enabling refactor.** If a refactor materially improves safety, simplicity or testability, show why, propose the smallest useful change and explain the extra work. Obtain direction before expanding scope. Classify independently useful refactors separately and give each its own commit when authorised. If inseparable, review the combined change at the higher tier.
+
+**Deferred work.** Keep unrelated cleanup out of the change. Resolve any ambiguity that affects the requested behaviour before proceeding. Report debt only when there is evidence of a practical cost. Record the evidence, consequence, reason for deferral, recommended fix and dependencies or risks. Use a ticket note or linked follow-up where authorised. Otherwise include it in the handoff. Avoid duplicate or speculative backlog items.
+
+> **Example · Scope decision.** T2 · Five code paths determine discount eligibility. Two disagree on expired promotions. I recommend confirming the expiry rule and centralising it in the pricing service, with regression tests for all five paths. That expands this change beyond the new discount. Should I include the consolidation or keep this change scoped and record the discrepancy separately?
 
 ### Who verifies what
 
 The implementing agent coordinates verification, resolves findings and explains the decision the human needs to make. Apply the existing tier rules and mandatory overrides to each revision.
 
 - **Deterministic tooling.** Run the applicable build, type checks, linting, automated tests, contract validation, dependency checks and security scans. Record passes, failures and skipped checks. Only claim coverage for cases the evidence shows were exercised. Tests can miss defects or encode incorrect assumptions.
-- **Independent reviewer.** A fresh reviewer uses the requirements, complete diff and verification evidence to challenge the logic, assumptions, architectural fit and test coverage. They look for missing behaviour, edge cases and regressions. Where independent AI review is required, use a separate authorised agent that did not help produce the change. The author cannot supply an independent verdict.
+- **Independent reviewer.** A fresh reviewer uses the requirements, complete diff and verification evidence to challenge the logic, assumptions, architectural fit and test coverage. They look for missing behaviour, edge cases and regressions. Where relevant, they check for duplicated rules, boundary violations, obsolete paths, avoidable dependencies and future maintenance costs. They explain material findings and identify simpler solutions that meet the same requirements. Where independent AI review is required, use a separate authorised agent that did not help produce the change. The author cannot supply an independent verdict.
 - **Human reviewer.** The human decides whether the behaviour and technical direction serve the intended outcome, weighing business consequences, trade-offs and residual risk. Highlight the key lines and keep the full diff available for inspection. Release authority remains a separate decision under project policy.
 
 ### Prepare the change
 
 1. Apply the planning rules in section 2 before editing. Identify relevant contracts, data and authority boundaries, failure and retry behaviour, monitoring, compatibility and rollback. Record a decision when costly to reverse, cross-boundary or precedent-setting. Give the implementer only the relevant context, tests, constraints and rollout limits.
 2. Work on the smallest coherent change. Inspect before editing. Preserve unrelated staged, unstaged and untracked changes. Update tests and documentation. Keep authorisation, budgets, tool permissions, duplicate prevention, audit and promotion under deterministic control.
+
+### Reassessment and escalation
+
+Return to the earliest phase affected by new evidence. Carry forward work and decisions that remain valid. Recheck anything that depended on a disproved assumption.
+
+- **Target.** The objective itself is in doubt or the acceptance criteria no longer demonstrate the intended outcome.
+- **Risk.** The goal still holds, but scope, impact, permissions or required reviewers have changed.
+- **Architect.** The design cannot meet the agreed constraints.
+- **Craft.** The implementation has a defect and the design still holds.
+- **Evaluate.** The checks cannot establish whether the change works.
+
+1. **Debug within scope.** For a local defect, diagnose, fix and verify without interrupting the human. Keep investigating while each attempt tests a distinct hypothesis or narrows the cause. Judge progress by what you learn within the available time and budget.
+2. **Pause the affected approach.** Reassess when assumptions or approvals fail, the design must change, scope or complexity grows unexpectedly, or different approaches hit the same failure. Do the same if you cannot explain a fix, required verification is missing or unreliable, or progress seems to require a weaker safeguard.
+3. **Preserve the evidence.** Keep the current work, relevant diagnostics and results. Compare what happened with the original objective and acceptance criteria. Identify what changed, what you tried and what remains uncertain. Separate facts from hypotheses.
+4. **Change course safely.** Choose the smallest useful test or an alternative approach within scope. Where authorised, seek a fresh technical assessment or abandon your own failed attempt. Preserve unrelated work. Never stack speculative workarounds, hide failures behind silent fallbacks, weaken assertions or bypass controls to obtain a pass.
+5. **Escalate only what needs a decision.** Continue within the agreed scope and authority. If you need a consequential decision, additional authority or a mandatory review, pause the affected work and ask the responsible person. If no productive step remains, report the blocker and the specific help needed.
+6. **Resume on evidence.** Satisfy the revised prerequisites before resuming the affected step. Rerun applicable checks and obtain any required independent review on the revised candidate. If the base, diff or risk changes, renew required approvals. A missing or unreliable check blocks the step that requires it. Never report unverified work as complete or ask a human to waive required verification.
 
 ### Use the Git staging area for review
 
@@ -221,6 +266,12 @@ Use the applicable opening below. State the actual tier and replace placeholders
 
 If project policy requires asynchronous approval, name the approver and the step that must wait. For a mandatory live override, state the trigger, who must decide and what is paused. Replace any optional wording with “Manual review required”. Keep the actual tier and all required approvals. Never describe a pending required review as optional. If a required check is missing, say what is blocked even when no human sign-off is due.
 
+### When the approach needs a human decision
+
+State the current tier, any change in tier and what is paused. Summarise the goal, what you tried and the evidence that changed your assessment. Recommend a way forward, explain the consequence and ask one focused question. A decision on direction leaves the later commit review intact.
+
+> **T1 → T2 · Implementation paused.** I tested invoice sorting across two pages. Only the visible page was sorted because the server paginates first. I recommend adding an optional sort parameter to the shared API so it orders all invoices before pagination. Existing clients would keep their default order. Should I extend the API to sort the full invoice history?
+
 ### Live decisions for T2 and T3
 
 For **each T2 or T3 candidate**, request review immediately when the verified diff is ready, **before committing or starting the next slice**. Never accumulate a review queue or defer the first decision to a pull request. A pull request (PR) can carry evidence and additional integration checks. If the coding environment already created a commit, freeze at its exact ID and request review now. Do not advance it or rewrite history to simulate prior approval.
@@ -257,9 +308,13 @@ Invite edits or a hold without adding a second question. If the operator offers 
 
 ## 5. Record, commit and hand off
 
+A disproved assumption, a rejected approach or an identified limitation counts as engineering progress when supported by evidence. Report discoveries honestly and preserve the original intent of the work.
+
+- Record material discoveries, the evidence, revised tier, decisions, remaining blockers and next owner. Update the plan and checklist on the linked ticket where authorised. Otherwise use the handoff. Reopen milestones whose evidence no longer holds.
 - Record the task, tier and rationale, exact candidate, recommended direction, material trade-off, checks, independent verdict, risks and any approvals with names, roles, times and scope. Follow the permission and milestone rules in sections 1 and 2. Use the project’s authorised issue, review log or other evidence record. If none is available, include the record in the handoff so the engineer can retain it. Identify missing evidence explicitly. Keep sensitive data out of summaries.
 - Immediately before committing, compare the current base, staged tree and risk with the verified candidate. If any changed, stop and renew verification and required approvals. If someone else already committed it, verify that commit instead of creating a duplicate.
 - When authorised and all required decisions are recorded, commit only the verified index. Avoid auto-staging, path-based commits or staging new content after approval. Verify the resulting parent and tree against the recorded IDs, including after hooks. If they differ, stop and report the mismatch for review. Never rewrite history automatically. Link the commit ID to the decisions and preserve that link through integration or squash.
 - Send each T0 or T1 summary at the batch boundary in section 2. Include rollback details where relevant and distinguish proposed patch IDs from actual commit IDs. After approval, report who approved each revision and any checks still open. Request fresh approval if the base, diff or risk changes. Once cleared, repeat from routing for the next slice. If commits were not requested, report approved or pending patches accurately.
-- Before merge, check cumulative risk, required evidence, all decisions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Never bypass a failed gate.
-- Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests. Route material fixes, autonomy expansion and model replacements back through risk review.
+- Before merge, check cumulative risk, required evidence, all decisions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Halt promotion if evidence is missing or rollout conditions are unsafe. Never bypass a failed gate.
+- For temporary flags, migrations and compatibility paths, record an owner and a testable removal condition. For example, retire a legacy adapter once all clients have migrated and monitoring shows zero legacy calls for the agreed period. During stewardship, check that condition and track recurring maintenance problems. Retire obsolete paths through the normal risk and review process.
+- Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests and return to the earliest affected phase. Route material fixes, autonomy expansion and model replacements back through risk review.

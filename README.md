@@ -18,6 +18,21 @@ For example, try this first task.
 
 > Follow the TRACERS skill. Add date sorting to the invoice list using the existing UI pattern. Run the relevant checks and stage the change for review. Leave the commit to me.
 
+## How the skill guides the coding loop
+
+<!-- Keep this summary, version and review table in sync with index.html and SKILL.md whenever the workflow changes. -->
+[SKILL.md](./skills/tracers-sdlc/SKILL.md) (v1.0.13) turns the seven SDLC phases into instructions the agent follows on each task. Enforcement depends on your harness, repository and CI settings.
+
+- **Target** — Check the goal, repository rules and linked ticket. Ask once if a ticket is missing.
+- **Risk** — Assess related changes together. Choose the highest applicable tier and check for mandatory review.
+- **Architect** — Reuse existing rules and simplify where practical. Flag costly coupling and ask before expanding scope.
+- **Craft** — Group code, tests and docs by purpose. When authorised, stage one logical change at a time.
+- **Evaluate** — Test the proposed change and obtain any required independent review. Summarise routine work by tier. Pause for required sign-off before committing.
+- **Release** — Confirm release authority, the verified build and the rollback plan.
+- **Steward** — Validate outcomes, track material debt and retire temporary code. Update tickets when authorised.
+
+When assumptions fail, the agent revisits the earliest affected phase and keeps valid work.
+
 ## When to expect a review
 
 | Tier | Example | Default review |
@@ -25,6 +40,6 @@ For example, try this first task.
 | T0 · Mechanical | Fix a typo | Batch summary or sampling |
 | T1 · Bounded | Add local sorting | Independent agent review and an optional human sanity check |
 | T2 · Material | Change a public API | Independent agent review and live approval from the named owner before each commit |
-| T3 · Critical | Change tenant isolation | Technical owner approval before implementation, then two qualified human approvals per commit, one outside the authoring context |
+| T3 · Critical | Change tenant isolation | The technical owner approves the design first. Two qualified humans approve each commit, one outside the authoring context. |
 
-Mandatory review triggers and stricter project rules still apply. The skill guides agent behaviour. Permissions and automated enforcement depend on your harness, repository and CI configuration.
+Mandatory review triggers and stricter project rules still apply. A change to the base, diff or risk requires fresh verification and any required approvals.
