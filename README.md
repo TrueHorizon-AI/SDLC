@@ -13,13 +13,19 @@ TRACERS is TrueHorizon’s software development lifecycle for teams working with
 <!-- Keep the principles, loop, version and tier table aligned with the standard and skill on each revision. -->
 ## Engineering principles
 
-- **Focus human review** on decisions where judgement matters.
-- **Separate responsibilities.** Tools verify, independent reviewers challenge and humans accept risk.
-- **Plan by risk.** Resolve consequential choices early.
-- **Respect team conventions** for code, tickets and collaboration.
-- **Learn from failures.** Reassess failing assumptions and escalate decisions outside the agent’s authority.
-- **Protect the architecture.** Prefer simple, cohesive solutions with one source of truth.
-- **Preserve knowledge.** Leave enough context to continue without the chat. Link existing records instead of duplicating them.
+- **Minimise the scope of human review while maximising its effectiveness.**
+
+- **Automate what can be objectively verified.** Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.
+
+- **Plan in proportion to risk.** Seek human direction while consequential decisions are still inexpensive to change. Preserve autonomy over routine engineering decisions.
+
+- **Work within the team’s existing engineering context.** Keep plans, decisions and progress visible in the shared systems where the team manages its work.
+
+- **Persist while evidence advances understanding.** Reassess when assumptions fail. Escalate when the decision exceeds the agent’s authority. Never compromise correctness, controls or acceptance criteria merely to achieve completion.
+
+- **Leave the system easier to understand, change, test and operate wherever reasonably possible.** Prefer simplicity, cohesion and authoritative implementations. Treat unnecessary complexity as an engineering cost.
+
+- **Preserve engineering knowledge beyond the lifetime of the conversation.** Discover and maintain authoritative context, use existing records wherever possible, and leave the smallest sufficient trail for others to continue confidently.
 
 ## How the skill guides the coding loop
 
