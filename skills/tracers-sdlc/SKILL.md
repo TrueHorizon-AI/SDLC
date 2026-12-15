@@ -1,9 +1,9 @@
 ---
 name: tracers-sdlc
-description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and read-only exploration.
+description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.14
+# TRACERS coding loop v1.0.15
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -29,9 +29,13 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 
 **Preserve engineering knowledge beyond the lifetime of the conversation. Discover and maintain authoritative context, use existing records wherever possible, and leave the smallest sufficient trail for others to continue confidently.**
 
+**Restore safe operation promptly. Preserve accountability under pressure. Make every exception explicit, bounded and temporary, and ensure that deferred obligations are resolved.**
+
 Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
 
 ## 1. Target and route before editing
+
+**For a suspected incident or requested exception, consult section 6 first.** During an incident, use its record as the work item. Keep investigation within scope. Never delay authorised containment for a ticket prompt. Sections 1–5 apply unless an authorised procedure explicitly varies an eligible step.
 
 **Find the work item.** At the start of a new task, check the conversation, branch name, repository links and available project tools for the team’s backlog. If the reference is missing and access permits, search the relevant project by branch or feature terms. Verify the match before linking work. Read the relevant requirements, acceptance criteria, discussion, dependencies and decisions where accessible. Follow relevant parent features, linked bugs and earlier tickets for rationale that may exist only there.
 
@@ -47,7 +51,7 @@ Use the active conversation or an authorised review channel provided by the codi
 
 **Check discrepancies.** When guidance and implementation disagree, check the approved intent, history, code and tests. Correct demonstrably stale guidance within scope. If policy or intended behaviour remains unclear, pause the affected decision and ask the owner. Never rewrite requirements to legitimise a deviation.
 
-**Resolve conflicts.** Proceed when the compliant solution clearly meets the requirement. If a deviation is necessary, pause the affected work for the authorised decision and apply the mandatory review override. A ticket cannot waive project policy.
+**Resolve conflicts.** Proceed when the compliant solution clearly meets the requirement. If a deviation is necessary, pause the affected work for the authorised decision and apply the mandatory review override. A ticket cannot waive project policy. Verify exception authority under section 6.
 
 - Inspect current changes. Check whether existing capabilities or simplification can achieve the outcome. Identify the intended outcome, owner, acceptance check, non-goals and behaviour that must remain true. Reuse existing evidence. For a small fix, a sentence and a regression test can suffice.
 - If evidence challenges the objective or acceptance criteria, return to Target. Confirm any change with the accountable owner. Apply the reassessment protocol in section 3 whenever a discovery changes the work.
@@ -97,7 +101,7 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 **Reuse approved decisions.** An approved specification, ticket, architecture decision or explicit instruction can cover several commits. Confirm the authorised decision covers the current scope and risks. Record who agreed to what and link the evidence. If scope, assumptions, risk or approach change materially, pause and revisit the affected decision. Routine adjustments can proceed.
 
-**Keep approvals distinct.** Design approval covers the approach. Each T2 revision still needs live approval from the named owner. Each T3 revision still needs two qualified human approvals, including one outside the authoring context. All mandatory overrides remain in force.
+**Keep approvals distinct.** Design approval covers the approach. Each T2 revision still needs live approval from the named owner. Each T3 revision still needs two qualified human approvals, including one outside the authoring context. Apply mandatory overrides. Only section 6 permits a documented alternative approval route.
 
 ### Maintain the linked ticket throughout delivery
 
@@ -271,7 +275,7 @@ Speak as a senior engineer seeking input from a technical product owner. Use the
 
 Open with the tier, required action, pause status and exact revision. Summarise a T0 or T1 batch once when the review requirement is the same. For T2, T3 and mandatory overrides, use two or three sentences to connect the technical choice to the outcome, the most important failure case and what remains protected. Mention an alternative only if it changes the decision. Never invent a trade-off or offload routine debugging to the operator. Invite edits or a hold without asking the operator to recite the design or repeat the tests.
 
-Use the applicable opening below. State the actual tier and replace placeholders with the task details. Do not turn an optional check into a blocking question.
+For an authorised alternative approval route, state the actual decisions required and reference the exception. Otherwise use the applicable opening below. State the actual tier and replace placeholders with the task details. Do not turn an optional check into a blocking question.
 
 - **T0 · No individual sign-off.** <IDs and what proves behaviour is unchanged>. No reply needed.
 - **T1 · Optional sanity check.** <IDs, visible effect, relevant constraint, test and rollback>. Let me know if <specific expected behaviour> should differ. I can continue.
@@ -340,6 +344,48 @@ A disproved assumption, a rejected approach or an identified limitation counts a
 - Immediately before committing, compare the current base, staged tree and risk with the verified candidate. If any changed, stop and renew verification and required approvals. If someone else already committed it, verify that commit instead of creating a duplicate.
 - When authorised and all required decisions are recorded, commit only the verified index. Avoid auto-staging, path-based commits or staging new content after approval. Verify the resulting parent and tree against the recorded IDs, including after hooks. If they differ, stop and report the mismatch for review. Never rewrite history automatically. Link the commit ID to the decisions and preserve that link through integration or squash.
 - Send each T0 or T1 summary at the batch boundary in section 2. Include rollback details where relevant and distinguish proposed patch IDs from actual commit IDs. After approval, report who approved each revision and any checks still open. Request fresh approval if the base, diff or risk changes. Once cleared, repeat from routing for the next slice. If commits were not requested, report approved or pending patches accurately.
-- Before merge, check cumulative risk, required evidence, all decisions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Halt promotion if evidence is missing or rollout conditions are unsafe. Never bypass a failed gate.
+- Before merge, check cumulative risk, required evidence, all decisions, active exceptions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Halt promotion if evidence is missing or rollout conditions are unsafe. Never bypass a failed gate.
 - For temporary flags, migrations and compatibility paths, record an owner and a testable removal condition. For example, retire a legacy adapter once all clients have migrated and monitoring shows zero legacy calls for the agreed period. During stewardship, check that condition and track recurring maintenance problems. Retire obsolete paths through the normal risk and review process.
 - Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests and return to the earliest affected phase. Route material fixes, autonomy expansion and model replacements back through risk review.
+
+## 6. Emergency and exception handling
+
+**Urgent work.** Prioritise the task and follow the normal SDLC. Deadlines, unavailable reviewers and failed checks do not by themselves establish an emergency. Classify each intervention by its actual effects. Urgency never lowers its tier.
+
+**Production emergency.** Follow the organisation’s incident policy and runbooks. Identify the named incident lead, release owner and who may declare an emergency. Verify and record who declared the incident, when and for what scope. The agent may flag suspected harm and investigate within its authority. It cannot declare an emergency, grant itself access or approve its own actions.
+
+**Policy exception.** A specific departure from an eligible rule requires separate authority, even during an incident. It may also be needed outside an incident. Without a current policy and applicable authorisation, keep normal controls and pause any action that depends on the exception.
+
+### Recover safe operation
+
+**Assess.** Establish the recovery objective, affected users and data, recent changes and observed impact. Preserve evidence. Inspect authorised telemetry and reproduce safely. Distinguish observations from hypotheses. Follow notification rules through authorised channels.
+
+**Contain and restore.** Consider the smallest reversible intervention first. Prefer a verified rollback or disabling an affected feature under an approved runbook. Check the exact target, version, compatibility, expected impact, success criteria, stop conditions and recovery plan. If reversal is unsafe, escalate before acting.
+
+**Check authority.** Act without another decision only if explicit pre-authorisation covers the operator, trigger, action, environment, limits and current conditions. Otherwise request approval from the authorised human for the exact intervention and wait. Verify the decision covers this action before execution. Incident command alone grants no release authority.
+
+**Stabilise.** Record who did what, when, where and with which version. Monitor user impact, service health and data integrity against agreed thresholds for the watch window. If limits are crossed, stop, follow the authorised recovery plan and escalate. Report uncertainty and confirm recovery with evidence.
+
+**Diagnose and remediate.** Investigate in parallel where safe. For new code, isolate the smallest fix, reclassify and follow normal design, verification and live commit reviews. Authority to run a rollback never covers a new patch. Route permanent remediation through the normal SDLC.
+
+> **Illustration.** Recovery decision required · Invoice failures rose from 0.2% to 34% after v2.14.0. I recommend restoring verified v2.13.4 in production. The new discount feature will be unavailable. I’ll monitor failures, queue depth and invoice totals against the runbook limits. Do you authorise that rollback?
+
+### Apply only authorised exceptions
+
+**Always retain.** Record the risk tier, named accountable human, authority, exact change or action, essential verification, recovery strategy where applicable, actions and results. Respect access limits and all non-waivable controls. Stop if essential evidence is missing or an applicable gate fails.
+
+**Adapt only as policy permits.** During recovery, keep the plan concise and defer unrelated refactoring. An approved procedure may change a release window, defer detailed documentation or postpone specified non-essential regression checks. Record deferred checks as outstanding. A failed check cannot be relabelled as deferred.
+
+**Protect review.** T2 and T3 keep their normal approval requirements by default. Use qualified substitutes only under a documented policy. A reduced approval requirement needs an explicit pre-existing emergency provision, case-specific authorisation from the accountable human and independent retrospective review. Apply the alternative exactly as written. Record the actual approvals and any outstanding review. Keep all unaffected gates. A retrospective cannot be recorded as prior approval.
+
+**Bound the exception.** Before acting, record and verify the policy reference, eligible requirement, justification, exact scope, risk, compensating controls, authorised approver and time, expiry or resolution condition, remediation owner and due date. Link the incident or work item. Check scope and validity before each use. The AI Governance Council decides AI policy exceptions. Other exceptions follow the designated policy authority.
+
+**End the exception.** Stop relying on it at expiry, resolution or a change outside its scope. Restore normal controls and escalate overdue work. Any extension needs a fresh decision. An exception creates no precedent.
+
+> Example · ENG-284 records the engineering owner’s approval under the integration policy. Only the legacy supplier reporting connector may run outside the adapter layer during migration. Contract tests and module isolation limit coupling. The integrations lead must complete migration within 30 days of the recorded approval. The exception expires at migration or day 30, whichever comes first.
+
+### After recovery
+
+**Separate restoration from closure.** Record service restoration separately. Link temporary measures, missed checks, owners, deadlines and removal conditions in the existing incident record or authorised backlog. Use the handoff if updates are unavailable.
+
+**Review and learn.** The incident lead coordinates a retrospective with the responsible owners. Assign a qualified independent reviewer for any reduced approval route. Review impact, decisions and exceptions, complete deferred checks, remove temporary measures and verify remediation. Add regression or evaluation cases and improve monitoring and runbooks. Track each obligation to verified closure. Apply the team’s closure criteria before closing the incident.
