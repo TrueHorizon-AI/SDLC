@@ -6,90 +6,25 @@ The [SDLC standard](./index.html) sets risk tiers and review requirements. The [
 
 ## Set up your coding agent
 
-Paste this prompt in the project where you want to use TRACERS. **Already using the SDLC?** Use the same prompt to add the scorecard. You can append “Scorecard only, private mode” to leave the coding skill untouched and select private tracking in one step.
+Open your project in your coding agent and paste this prompt.
 
 ```text
-Set up TRACERS in this repository only. Inspect existing skills, project
-instructions and measurement policy. Preserve customisations and stricter
-rules. Resolve main at https://github.com/TrueHorizon-AI/SDLC to a commit
-SHA and use that revision throughout.
-
-Unless I requested scorecard only, install skills/tracers-sdlc if missing.
-Leave any existing SDLC installation and its configuration untouched.
-
-For each new skill, copy the whole folder into this harness’s project
-skills directory. If native skills are unavailable, use docs/<skill-name>/
-and reference its SKILL.md in the project instructions. For a new SDLC
-install, add a short instruction to apply it to implementation and review
-if needed. Avoid duplicates and flag conflicts.
-
-With Python 3.9+, run scripts/scorecard.py status from the project root
-using the installed or downloaded scorecard. Honour any existing choice,
-including paused or disabled, unless I request a change. If I haven’t
-chosen, mention any team store and ask once. Leave tracking off by default.
-1. Private — keep my records on this machine outside Git.
-2. Shared — keep team records in .tracers/scorecard/ in this repository.
-3. Install only — make the scorecard available without tracking.
-4. Skip — leave the scorecard untouched.
-
-For options 1–3, install skills/tracers-scorecard if missing. Only enable
-tracking with explicit consent. For private or shared tracking, follow its
-SKILL.md, agree on missing settings and initialise or reuse the selected
-store. Keep example data separate. Generate the local HTML scorecard and
-Markdown summary with the report command. If Python is unavailable, flag
-the limitation and continue setup without automated tracking.
-
-For opted-in sessions, add a brief project instruction if needed to load
-the scorecard, check local status, record eligible work when active and
-refresh reports at handoff. Keep individual preferences and reports local.
-
-Verify new files against the source. Report versions, SHA, changed paths,
-tracking status, any report paths and how to invoke each skill. Leave
-changes unstaged. Skip global settings, hooks, CI, commits and pushes.
+Guide me through TRACERS setup for this project, one question at a time.
+Follow https://github.com/TrueHorizon-AI/SDLC/blob/main/SETUP.md
 ```
 
-Each engineer opts in separately, even with shared storage. The [coding skill](./skills/tracers-sdlc/) works without Python. The [scorecard](./skills/tracers-scorecard/) needs Python 3.9+ for automation and can provide a manual summary otherwise.
-
-For manual setup, copy each selected folder into the project directory below. For a team rollout, replace `main` in either prompt with an approved commit SHA.
-
-| Harness | Project skills directory | Coding skill | Scorecard |
-| --- | --- | --- | --- |
-| [Codex CLI or IDE](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `$tracers-sdlc` | `$tracers-scorecard` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/tracers-sdlc` | `/tracers-scorecard` |
+The agent checks what’s installed first. You can **install the SDLC now**, **measure your current workflow first**, **preview a review without installing**, or **add just the scorecard**. Tracking is opt-in for each engineer.
 
 ## Update installed skills
 
-Paste this in the same project to update whichever skills are installed. To update just one, replace the first sentence with “Update only tracers-sdlc” or “Update only tracers-scorecard”.
-
 ```text
-Update the installed TRACERS skills in this repository to the latest
-version. Skip missing skills.
-
-Resolve main at https://github.com/TrueHorizon-AI/SDLC to one commit SHA.
-Locate the installed copies, including any project instruction references.
-Compare each selected skill with its folder under skills/ at that SHA.
-Skip identical copies. Where possible, compare against the previous source
-revision to distinguish local edits from upstream changes. Keep local edits.
-Ask before overwriting anything you cannot reconcile safely.
-
-Update each selected skill in place, including scripts, references and
-assets. Preserve project rules, local additions, scorecard preferences,
-pause state, settings and historical records. Never reinitialise a store
-or change tracking mode. If migration is required, pause that update
-and explain the next step before touching any data.
-
-Verify updated files and links. Report old and new versions, the source
-SHA, changes and any unresolved differences. Leave changes unstaged.
-Do not commit or push.
+Update the TRACERS skills already installed in this project.
+Follow https://github.com/TrueHorizon-AI/SDLC/blob/main/SETUP.md
 ```
 
-## Verify in a fresh session
+Name a single skill to update just that one. The [setup guide](./SETUP.md) also covers manual installation, pinned versions and checking activation in a fresh session.
 
-> Show the local path and version of each installed TRACERS skill. For the SDLC, explain how you would handle a typo and a public API change. For the scorecard, check its status and report the storage mode and whether collection is paused. Make no changes.
-
-Expect a T0 batch summary for a simple typo and at least T2 with independent review and live owner approval before committing a public API change. If a skill didn't load, invoke it explicitly or point the agent to its installed `SKILL.md`. Installing skills alone does not provision reviewers, enforce Git checks or start background tracking.
-
-**Context retrieval.** The skill directs the agent to look up relevant decisions before coding and review. Teams with a custom harness can [connect the optional Git history helper](./skills/tracers-sdlc/references/context.md) to supply that context up front.
+The coding skill works without Python. Automated scorecards require Python 3.9+. Custom harnesses can [supply decision history up front](./skills/tracers-sdlc/references/context.md).
 
 ## Try it on one change
 
