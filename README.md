@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.19) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.20) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Try it on one change
 
@@ -18,13 +18,13 @@ A local fix becomes a design decision when the server sends one page at a time.
 
 ## How the skill guides the coding loop
 
-- **Target** — Find the goal, repository rules and relevant backlog discussions.
+- **Target** — Find the goal and relevant backlog discussions. For T2 and T3 changes to existing behaviour, read the relevant commit bodies and cite the decision that governs the change.
 - **Risk** — Scale planning and review to each change and the combined impact of related work.
-- **Architect** — Reuse existing rules. Protect drafts and user intent through retries, delays and competing edits.
+- **Architect** — Separate established rules from assumptions. Resolve material uncertainty before coding. Protect drafts and user intent through retries, delays and competing edits.
 - **Craft** — Stage one change at a time when authorised. Reassess stalled fixes and escalate scope changes.
-- **Evaluate** — Run checks and challenge likely failures. Block on critical or material findings. Resolve or explicitly account for every finding.
+- **Evaluate** — Run checks. An independent reviewer derives a key expected result from its source and challenges both the test and the code. Block on critical or material findings.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
-- **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat. Consult that history when intent is unclear.
+- **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
 
 ## When to expect a review
 

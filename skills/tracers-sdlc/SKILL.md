@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.19
+# TRACERS coding loop v1.0.20
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -12,6 +12,8 @@ This standalone skill implements the coding workflow from TrueHorizon’s Agenti
 A *slice* is one coherent change that can be verified on its own. A *candidate* is the exact version of that change proposed for a commit or patch. A *tier* determines the checks and reviewers it needs. *Promotion* means advancing a verified build to another environment.
 
 **No evidence, no promotion. No understanding, no high-risk approval.**
+
+**Before editing or reviewing existing business behaviour**, establish which rule governs each consequential outcome. At T2 and T3, read the relevant commit bodies and linked decisions first. Cite what supports the expected result. If the choice is material and unresolved, pause before writing code or tests that assume an answer. See sections 1 and 3.
 
 ## Core engineering principles
 
@@ -51,7 +53,11 @@ Use the active conversation or an authorised review channel provided by the codi
 
 **Scale discovery to risk.** Start with applicable instructions and the affected content at T0. At T1, add local conventions, contracts and tests. At T2, trace consumers, architecture, business rules and prior decisions. At T3, include trust boundaries, threats, deployment and recovery. Consult relevant shared specifications, commit history and pull request discussions as needed. Stop when you have enough evidence to act safely.
 
-**Recover prior decisions.** When changing existing behaviour, investigating a regression or resuming work, check relevant commit bodies if the current code, ticket or tests leave a consequential decision unclear. Start with `git log -n 5 --format=full -- <path>`, then inspect the relevant change with `git show <commit> -- <path>`. Follow renames, linked decisions and later reversals as needed. Compare the rationale with current requirements and tests. Cite the commit and the constraint it explains when it affects the plan. If history is unavailable, flag any unresolved decision. Skip unrelated history.
+**Recover prior decisions.** Before changing or extending existing business behaviour at T2 or T3, inspect the applicable requirements, linked decisions and commit bodies for the affected paths. At lower tiers, do this when intent is unclear, a regression is suspected or related work could change the risk. Use `git log --format=full -- <path>` and `git show <commit> -- <path>` or equivalent tools. Follow relevant renames and later decisions. Check that the rule still applies. Keep the search focused and skip unrelated history.
+
+**Show what you found.** In the existing decision record or handoff, give a specific source reference, the rule it establishes and the effect on this change. If no rule is established, name the relevant sources checked, any unavailable evidence and the remaining choice. A list of commands alone is insufficient. Reuse this evidence in review without creating another log.
+
+**Separate rules from assumptions.** Code and tests show current behaviour. A rule for one operation need not govern another. For each consequential edge case, distinguish what the source requires from what you infer. For example, a discount that applies to a purchase may have different terms on renewal. If plausible interpretations change the outcome and no current decision resolves them, pause the affected work before encoding either in a test or implementation. Recommend an option, explain its consequence and ask the owner one focused question.
 
 **Resume safely.** On resuming work, compare the latest record with the current branch, base, staged and unstaged changes, tests and decisions. Verify that design decisions still cover the scope and risks. Check implementation approvals against the exact base and revision. Recheck missing or stale evidence and renew affected approvals before proceeding.
 
@@ -254,6 +260,8 @@ The implementing agent coordinates verification, resolves findings and explains 
 
 **Challenge the author’s assumptions.** The implementing agent demonstrates why the solution works. The independent reviewer actively investigates how it could fail. Start with a consequential failure the existing checks might miss. Use the actual diff, requirements and evidence to predict the effect and test it safely or trace the path.
 
+**Check the expected result.** A passing test shows agreement with its expectation. What establishes that the expectation is correct? The author links consequential expectations to a requirement, decision or invariant. The independent reviewer opens that source and derives a concrete expected result without relying on the patch or its assertions. Choose a case where a plausible alternative gives a different answer. Compare both the test and implementation with that result. Record the source, case, expected and observed outcomes in the verdict. Block acceptance if a material expectation is unsupported or contradicted, even when all tests pass.
+
 **Choose relevant probes.** Consider partial success, a second action before completion, conflicting writes, unexpected legacy data, unavailable dependencies and retries. Choose by risk. Record what was challenged, the observed result and any untested risk with the verdict. Distinguish a reasoned inspection from an executed test.
 
 - **Critical.** Credible serious harm to security, integrity or operations. Stop affected work immediately, escalate to the responsible owner and apply the incident process if appropriate.
@@ -263,7 +271,7 @@ The implementing agent coordinates verification, resolves findings and explains 
 
 **Close the finding.** Classify by credible impact, independently of the change tier. For each finding, record the evidence and disposition in the existing review or ticket. Verify a fix, refute the claim with evidence, or document an authorised decision to retain eligible residual risk. A “nonblocking” label alone resolves nothing.
 
-**Before acceptance.** Escalate unresolved severity disputes and keep plausible blockers open. Never self-waive a critical or material finding. Reassess the tier if new risk emerges. After changes, rerun applicable checks and obtain a fresh independent verdict where required. Surface remaining risk to the decision-maker.
+**Before acceptance.** Recheck the cited decision against the actual scope and resolve any unsupported material expectations. Escalate unresolved severity disputes and keep plausible blockers open. Never self-waive a critical or material finding. Reassess the tier if new risk emerges. After changes, rerun applicable checks and obtain a fresh independent verdict where required. Surface remaining risk to the decision-maker.
 
 ### Prepare the change
 

@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.19
+# Verifiable Git compliance · v1.0.20
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 
@@ -12,7 +12,7 @@ The coding skill itself has no Python dependency. If automation is enabled, chec
 
 If automation is optional, compare the work inventory and proposed groups manually. Inspect `git diff --cached` and record `git rev-parse HEAD` and `git write-tree` from the authorised index. Use an empty base for an unborn branch. Run the required project checks on the staged snapshot. Verify the approvers, decisions and independent findings for that revision. Recheck the IDs before committing. After an authorised commit, compare `git show -s --format='%P %T%n%B' <commit>` with the recorded base, tree, tier and intended message. Report the manual route and gaps once. An unavailable mandatory gate holds the affected step. Never use the fallback to bypass a failing check.
 
-The post-commit check validates the tier marker or trusted linked record. It cannot evaluate whether the explanation is useful or whether an agent consulted earlier decisions. Check those against the actual task, history and handoff.
+The post-commit check validates the tier marker or trusted linked record. It cannot evaluate whether the explanation is useful or whether an agent consulted earlier decisions. For consequential changes, the reviewer opens the cited decision, checks its scope and independently derives an expected result. Withhold a passing verdict if a material expectation remains unsupported. Keep the source, case and comparison in the existing review record.
 
 ## 1. Check the proposed commits
 
