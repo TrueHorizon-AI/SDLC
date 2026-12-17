@@ -1,0 +1,724 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "ai": {
+              "enum": [
+                "yes",
+                "no",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "autonomy": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "cohort": {
+              "enum": [
+                "baseline",
+                "current"
+              ],
+              "type": "string"
+            },
+            "complexity": {
+              "enum": [
+                "small",
+                "medium",
+                "large",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "harness": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "model": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "process": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "process_version": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "review_policy": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "team": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "tier": {
+              "enum": [
+                "T0",
+                "T1",
+                "T2",
+                "T3",
+                "unclassified"
+              ],
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "feature",
+                "defect",
+                "maintenance",
+                "incident"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "team",
+            "cohort",
+            "process",
+            "process_version",
+            "type",
+            "complexity",
+            "tier",
+            "ai",
+            "harness",
+            "model"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "start"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "active": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "end": {
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+                    "type": "string"
+                  },
+                  "stage": {
+                    "enum": [
+                      "planning",
+                      "implementation",
+                      "review",
+                      "correction"
+                    ],
+                    "type": "string"
+                  },
+                  "start": {
+                    "format": "date-time",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "stage",
+                  "start",
+                  "end"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "actor": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            },
+            "ai_cents": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "infrastructure_cents": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "interventions": {
+              "additionalProperties": false,
+              "properties": {
+                "avoidable": {
+                  "maximum": 1000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "corrective": {
+                  "maximum": 1000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "oversight": {
+                  "maximum": 1000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "productive": {
+                  "maximum": 1000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productive",
+                "oversight",
+                "avoidable",
+                "corrective"
+              ],
+              "type": "object"
+            },
+            "slot": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "slot",
+            "actor"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "contribution"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "complete": {
+              "type": "boolean"
+            },
+            "waiting_minutes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "complete"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "validated"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "debt_minutes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "defects": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "failed": {
+              "type": "boolean"
+            },
+            "incident_cents": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "remediation_cents": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rework_minutes": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "followup"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "agent_review_seconds": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "checks": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "findings": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "first_ready": {
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+              "type": "string"
+            },
+            "passed": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "evaluation"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "observed",
+            "calculated",
+            "estimated",
+            "self-reported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "data": {
+          "additionalProperties": false,
+          "properties": {
+            "architectural_exception": {
+              "type": "boolean"
+            },
+            "comprehension": {
+              "additionalProperties": false,
+              "properties": {
+                "explain": {
+                  "type": "boolean"
+                },
+                "maintain": {
+                  "type": "boolean"
+                },
+                "recover": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "explain",
+                "maintain",
+                "recover"
+              ],
+              "type": "object"
+            },
+            "escaped_risk": {
+              "type": "boolean"
+            },
+            "routing": {
+              "enum": [
+                "correct",
+                "under",
+                "over",
+                "new-evidence",
+                "unassessed"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "audit"
+          ],
+          "type": "string"
+        },
+        "project": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        },
+        "supersedes": {
+          "items": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "version": {
+          "enum": [
+            "1.0.0"
+          ],
+          "type": "string"
+        },
+        "work": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "project",
+        "work",
+        "at",
+        "basis",
+        "ref",
+        "kind",
+        "data"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "TRACERS Scorecard 1.0.0"
+}

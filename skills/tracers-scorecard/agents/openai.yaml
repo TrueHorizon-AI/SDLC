@@ -1,0 +1,4 @@
+interface:
+  display_name: "TRACERS Scorecard"
+  short_description: "Measure delivery, effort, quality and engineering risk"
+  default_prompt: "Use $tracers-scorecard to compare engineering outcomes and show evidence coverage."

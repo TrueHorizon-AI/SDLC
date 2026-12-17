@@ -1,0 +1,127 @@
+"""Run with python3 -m unittest discover -s tests from the skill folder."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from copy import deepcopy
+from pathlib import Path
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+from records import build, read, summary
+from scorecard import render
+
+CFG = read(ROOT/'examples/config.json')
+ALL = read(ROOT/'examples/records.json')
+ONE = [r for r in ALL if r['work']=='EX-1000' and r['kind']!='evaluation']
+START, PART, REVIEW, FINAL, OBS, AUDIT = ONE
+
+
+def clone(event, **fields):
+    return dict(deepcopy(event),id=str(uuid4()),**fields)
+
+
+class Measures(unittest.TestCase):
+    def test_duplicate_and_correction(self):
+        self.assertEqual(build(ONE+ONE,CFG)['skipped'],6)
+        a = clone(OBS)
+        a['data']['defects']=7
+        with self.assertRaisesRegex(ValueError,'Conflicting slot'):
+            build(ONE+[a],CFG)
+        b = clone(a,supersedes=[OBS['id'],a['id']])
+        self.assertEqual(build(ONE+[a,b],CFG)['items'][0]['v']['defects'],1)
+        with self.assertRaisesRegex(ValueError,'Conflicting content'):
+            build(ONE+[dict(a,id=OBS['id'])],CFG)
+
+    def test_overlap(self):
+        shared = [clone(r,work='copy') for r in ONE]
+        src = build(ONE,CFG)['items'][0]
+        items = build(ONE+shared,CFG)['items']
+        self.assertAlmostEqual(sum(i['v']['effort'] for i in items),src['v']['effort'])
+        self.assertEqual(items[0]['v']['review']*2,src['v']['review'])
+
+    def test_partial(self):
+        i = build([START,FINAL],CFG)['items'][0]
+        self.assertNotIn('effort',i['v'])
+        self.assertNotIn('defects',i['v'])
+        self.assertEqual(len(build([FINAL],CFG)['orphans']),1)
+        self.assertIsNone(summary(build([START],CFG))[0]['lead'][0])
+        with self.assertRaisesRegex(ValueError,'window'):
+            build([START,FINAL,clone(OBS,at=FINAL['at'])],CFG)
+        with self.assertRaisesRegex(ValueError,'unexpected'):
+            build([dict(START,name='person')],CFG)
+
+    def test_evaluation(self):
+        event=clone(FINAL,kind='evaluation',data=dict(first_ready=PART['at'],passed=3,checks=4))
+        v=build(ONE+[event],CFG)['items'][0]['v']
+        self.assertEqual(v['first_pass'],0)
+        self.assertEqual(v['checks_passed'],75)
+        with self.assertRaises(ValueError):
+            build([clone(event,data=dict(passed=2,checks=1))],CFG)
+
+    def test_example(self):
+        data=build(ALL,CFG)
+        self.assertEqual(len(data['items']),128)
+        self.assertEqual(summary(data)[0]['lead'][1],62)
+        with tempfile.TemporaryDirectory() as tmp:
+            render(data,Path(tmp),True)
+            for file in ('summary.md','scorecard.html'):
+                self.assertEqual((Path(tmp)/file).read_bytes(),(ROOT/'examples'/file).read_bytes())
+            self.assertNotIn('"actor"',(Path(tmp)/'scorecard.html').read_text())
+
+
+class Storage(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home=Path(tmp.name)
+        self.app=self.home/'project'
+        self.app.mkdir()
+
+    def cli(self,*args,events=None,ok=True):
+        cmd=[sys.executable,str(ROOT/'scripts/scorecard.py'),*args]
+        r=subprocess.run(cmd,cwd=self.app,env=dict(os.environ,HOME=str(self.home)),
+                         text=True,capture_output=True,input=json.dumps(events))
+        self.assertEqual(r.returncode==0,ok,r.stderr)
+        return r.stdout
+
+    def test_personal_external_and_off(self):
+        self.cli('add','-',events=ONE,ok=False)
+        self.cli('init','personal','--config',str(ROOT/'assets/config.example.json'))
+        self.cli('add','-',events=ONE)
+        self.assertIn('0 new',self.cli('add','-',events=ONE))
+        self.cli('pause')
+        self.cli('add','-',events=ONE,ok=False)
+        self.cli('resume')
+        self.cli('report')
+        self.cli('init','external','--directory',str(self.home/'external'),'--config',str(ROOT/'assets/config.example.json'))
+        self.assertIn('0 items',self.cli('validate'))
+        self.cli('init','disabled')
+        self.cli('report',ok=False)
+        self.assertFalse(list(self.app.iterdir()))
+
+    def test_branch_merge(self):
+        def git(*args):
+            subprocess.run(['git','-c','user.name=Test','-c','user.email=test@example.invalid',
+                            '-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',*args],
+                           cwd=self.app,check=True,capture_output=True)
+        def save(events):
+            self.cli('add','-',events=events)
+            git('add','.tracers')
+            git('commit','-m','Test records')
+        git('init','-b','main')
+        self.cli('init','shared','--config',str(ROOT/'assets/config.example.json'))
+        save(START)
+        git('switch','-c','codex/part')
+        save(PART)
+        git('switch','main')
+        save(REVIEW)
+        git('merge','--no-edit','codex/part')
+        save([FINAL,OBS,AUDIT])
+        self.assertIn('1 items, 0 without starts',self.cli('validate'))
+        self.assertEqual(len(list((self.app/'.tracers/scorecard/records').rglob('*.json'))),6)
+        self.cli('report')
+        self.assertFalse(list(self.app.rglob('*.html')))

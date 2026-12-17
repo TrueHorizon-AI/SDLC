@@ -1,0 +1,7 @@
+{
+  "currency": "USD",
+  "min_sample": 10,
+  "mode": "personal",
+  "version": "1.0.0",
+  "window_days": 14
+}

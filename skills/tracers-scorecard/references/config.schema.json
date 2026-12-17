@@ -1,0 +1,66 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "blended_hourly_cents": {
+      "maximum": 1000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "type": "string"
+    },
+    "expected": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "current": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "baseline",
+        "current"
+      ],
+      "type": "object"
+    },
+    "min_sample": {
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "mode": {
+      "enum": [
+        "personal",
+        "shared",
+        "external"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "enum": [
+        "1.0.0"
+      ],
+      "type": "string"
+    },
+    "window_days": {
+      "maximum": 365,
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "currency",
+    "window_days",
+    "min_sample"
+  ],
+  "type": "object"
+}

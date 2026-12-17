@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Engineering scorecard · TRACERS</title>
+<style>
+:root{color-scheme:dark;--bg:#101417;--panel:#171d21;--line:#30383e;--sub:#acb8bf;--ink:#f4f2e9;--good:#85debe;--warn:#ffb58f;--gold:#efc26b;--blue:#9cb4ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1320px;margin:auto;padding:0 4%}
+header,.row,.actions,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{min-height:76px;border-bottom:1px solid var(--line)}
+.logo{font:600 14px monospace;letter-spacing:3px;display:flex;align-items:center;gap:12px}
+small,.muted,p{color:var(--sub)}p{margin:8px 0}small{font-size:13px}
+.badge,.eyebrow{font:11px/1.4 monospace;text-transform:uppercase;letter-spacing:1.45px;color:var(--gold)}
+.badge{padding:6px 10px;background:#2e2921;border-radius:4px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;margin:0;line-height:1.1}
+h1{font-size:clamp(36px,4.5vw,62px)}h2{font-size:32px}h3{font-size:25px}
+.hero{padding:34px 0 22px}.hero p{margin:12px 0 0}
+button,input,select,summary{font:inherit;color:inherit;cursor:pointer}
+button,select,input{border:1px solid #414a51;border-radius:5px;background:#1b2227;padding:9px 13px;max-width:100%;font-size:14px}
+button:hover,select:hover,summary:hover{color:var(--good);border-color:var(--good)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{background:var(--good);color:#10231d;font-weight:600;border-color:var(--good)}.primary:hover{color:black;background:#a6efd6}
+summary{color:var(--ink);font-weight:500}
+details{border-block:1px solid var(--line);padding:13px 0}
+details+details{border-top:none}
+#filters summary span{margin-left:12px;color:var(--sub);font-size:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px;margin:15px 0}
+label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:5px;min-width:0}
+label select,label input{color:var(--ink);min-width:0}
+#counts{padding:16px 0;font-size:14px;color:var(--sub)}
+.b,.c,.good,.warn{color:var(--blue)}.c,.good{color:var(--good)}.warn{color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile,article,aside,dialog{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-width:0}
+.tile{padding:17px 19px;text-align:left;color:var(--sub)}
+.tile[aria-pressed=true]{border-color:var(--good);background:#192725}
+.value{font:clamp(27px,2.5vw,38px)/1.2 Georgia,serif;color:var(--ink);letter-spacing:-.02em;margin:10px 0}
+.tile small{display:block;margin-top:5px;font-size:12px}
+.plot{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:14px 0 32px}
+article,aside,dialog{padding:22px}aside{background:linear-gradient(140deg,#20282d,#171d21)}
+aside p{font-size:14px;line-height:1.55;margin:12px 0}
+aside h3{margin:12px 0}
+#chart{margin:10px 0 0;position:relative}
+#chart svg{display:block;width:100%;height:auto;overflow:visible}
+#chart circle{cursor:pointer;stroke:var(--panel);stroke-width:2}
+#chart circle:hover,#chart circle:focus{stroke:white;stroke-width:2}
+#tip{font-size:13px;min-height:20px}
+.table{overflow:auto;margin:15px 0 22px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line)}th{text-align:right;color:var(--sub);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:2px}
+tbody tr:hover,tr.selected{background:#1b252a}
+.link{background:none;border:0;padding:0;color:var(--ink);text-align:left}
+td small{display:block;font-size:12px}
+#work{margin:42px 0 30px}#work h2{margin-bottom:8px}
+footer{padding:20px 0 50px;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
+dialog{width:min(650px,94vw);color:var(--ink);max-height:88vh;overflow-wrap:anywhere}
+dialog::backdrop{background:#030507b8}
+dialog h3{margin:20px 0 8px}dialog b{color:var(--ink)}dialog .row{margin-bottom:10px}
+dialog p{line-height:1.6}.empty{text-align:center;padding:40px;color:var(--sub)}
+@media(max-width:850px){.plot{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.hero{padding-top:24px}.tile,article,aside{padding:15px}.value{font-size:28px}}
+@media(max-width:510px){header{padding-block:12px}.logo{font-size:12px}.badge{font-size:10px}.row{gap:8px}.tile,.actions{font-size:13px}.tiles{gap:7px}.tile{padding:11px}.value{font-size:24px}.tile small{font-size:11px}.filters{grid-template-columns:1fr 1fr}#metric{width:100%}#filters summary span{display:block;margin:6px 0 0}h2{font-size:28px}}
+@media print{body{background:white;color:black;filter:grayscale(1)}*{color:black!important;background:white!important}.actions,header,#filters{display:none}.table{overflow:visible}table{white-space:normal;font-size:10px}tr,aside,article{break-inside:avoid}}
+</style></head>
+<body><header><div class="logo"><svg width="33" height="26" viewBox="0 0 33 26" aria-hidden="true"><path d="M0 22H33M3 16H30M7 10H26M11 4H22" stroke="#85debe" stroke-width="3"/></svg>TRACERS</div><div id="badge" class="badge"></div></header>
+<main>
+<div class="row hero"><div><h1>Engineering scorecard</h1><p id="subtitle"></p></div>
+<div class="actions"><button id="guide">Reading guide</button><button class="primary" id="download">Export CSV ↓</button></div></div>
+<details id="filters"><summary>Compare cohorts <span id="fstatus"></span></summary>
+<div class="filters" id="fields"></div><div class="row"><small>Dates refer to acceptance in UTC. Process and date filters apply to each cohort separately.</small><button id="reset">Reset filters</button></div></details>
+<div id="counts" class="row" aria-live="polite"></div>
+<div id="tiles" class="tiles"></div>
+<div class="plot"><article>
+<div class="row"><h3>Weekly trend</h3><select id="metric" aria-label="Trend metric"></select></div>
+<p id="formula"></p>
+<div class="row"><small class="b">┄ Baseline</small><small class="c">━ Current</small><small id="unit"></small></div>
+<div id="chart"></div><div id="tip" class="muted" aria-live="polite"></div>
+</article><aside id="insight"></aside></div>
+<div class="row"><h2>Outcome measures</h2><div class="actions"><select id="area" aria-label="Measurement area"></select><select id="order" aria-label="Sort measures"><option>Default order</option><option>Concerns first</option><option>Lowest coverage first</option><option>Alphabetical</option></select></div></div>
+<p>Choose a measure to explore its trend. Counts show measured / validated. <span class="warn">†</span> Small sample.</p>
+<div class="table"><table><thead><tr><th>Measure</th><th>Statistic</th><th class="b">Baseline</th><th class="c">Current</th><th>Change</th><th>Evidence</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<section id="work"><div class="row"><h2>Work items</h2><input type="search" aria-label="Find work item" placeholder="Find work ID" id="search"></div>
+<p id="listing"></p><div class="table"><table><thead><tr><th>Work item</th><th>Cohort</th><th>Accepted</th><th>Tier</th><th>Status</th><th id="column"></th><th>Evidence</th></tr></thead><tbody id="items"></tbody></table></div>
+<nav><button id="prev">← Previous</button><small id="page"></small><button id="next">Next →</button></nav></section>
+<footer id="footer"></footer></main>
+<dialog id="dialog"><div class="row"><h2 id="title"></h2><button id="close">Close ×</button></div><div id="body"></div></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent),M=data.metrics,items=data.items;
+const cohorts=['baseline','current'], names=['Baseline','Current'], fields=[], options=list=>list.map(x=>'<option>'+x+'</option>').join('');
+const unique=a=>[...new Set(a)].sort(), metric=k=>M.find(m=>m[0]===k), attr=(i,k)=>k==='workflow'?i.process+' v'+i.process_version:i[k]||'unknown';
+$('badge').textContent=data.demo?'Illustrative · Synthetic data':'Local report · v'+data.version;
+$('subtitle').textContent='Compare delivery speed with the effort, cost and risk behind it.';
+$('footer').textContent='TRACERS Scorecard v'+data.version+'  ·  '+data.currency+'  ·  '+data.window+'-day follow-up  ·  Offline snapshot. Filters leave the underlying data intact.';
+$('metric').innerHTML=M.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('');
+$('area').innerHTML=options(['All areas',...unique(M.map(m=>m[5]))]);
+function filter(k,label,cohort='',values=null){
+ const id=k+cohort, date=['from','until'].includes(k);
+ const opts=values||unique(items.filter(i=>!cohort||i.cohort===cohort).map(i=>attr(i,k)));
+ $('fields').insertAdjacentHTML('beforeend','<label>'+label+(date?'<input type="date" id="'+id+'">':'<select id="'+id+'"><option value="">All</option>'+options(opts)+'</select>')+'</label>');
+ fields.push({k,id,cohort});
+}
+for(const [k,label] of Object.entries({project:'Project',team:'Team',type:'Work type',tier:'Initial risk',complexity:'Complexity',ai:'AI used',model:'Model',harness:'Harness',autonomy:'Autonomy',review_policy:'Review policy'}))filter(k,label);
+filter('source','Evidence','',['Direct & derived']);
+cohorts.forEach((c,j)=>{filter('workflow',names[j]+' process',c);filter('from',names[j]+' from',c);filter('until',names[j]+' until',c)});
+let rows,groups,stats,selected=items.some(i=>'ready' in i.v)&&!items.some(i=>'effort' in i.v)?'ready':'lead',page=0,strict=false,visible=[];
+function known(i,k){return k in i.v&&(!strict||!i.b[k].some(b=>['self-reported','estimated'].includes(b)))}
+function aggregate(list,m){
+ const [k,,,stat]=m, sample=list.filter(i=>known(i,k)), a=sample.map(i=>i.v[k]).sort((a,b)=>a-b),n=a.length;
+ return {n,total:list.filter(i=>i.end).length,inputs:unique(sample.flatMap(i=>i.b[k])),
+ value:n?(stat==='median'?(a[(n-1)>>1]+a[n>>1])/2:a.reduce((s,x)=>s+x,0)/n*(stat==='rate'?100:1)):null};
+}
+const fmt=(v,m)=>v===null?'—':(m[2]==='money'?data.currency+' ':'')+Number(v.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2})+({money:'','%':'%','/item':''}[m[2]]??' '+m[2]);
+function delta(a,b,m){
+ if(!a.n||!b.n)return {text:'—',style:'',score:0};
+ const diff=b.value-a.value, rate=m[2]==='%', rel=!rate&&a.value>0;
+ const v=rel?diff/a.value*100:diff,score=v*m[4];
+ return {text:(v>0?'+':'')+(v!==0&&Math.abs(v)<0.05?(v<0?'−':'')+'<0.05':v.toFixed(1))+(rate?' pp':rel?'%':' '+(m[2]==='money'?data.currency:m[2])),style:!score?'':score>0?'good':'warn',score};
+}
+const count=a=>a.n+'/'+a.total+(a.n&&a.n<data.minimum?' †':'');
+function label(a){return a.inputs.includes('estimated')?'Includes estimates':a.inputs.includes('self-reported')?'Self-reported input':a.n?'Direct & derived':'Unavailable'}
+function choose(k){selected=k;$('metric').value=k;page=0;render()}
+function render(){
+ const active=fields.filter(f=>$(f.id).value);
+ strict=!!$('source').value;
+ rows=items.filter(i=>active.every(({k,id,cohort})=>{
+ if(k==='source'||cohort&&i.cohort!==cohort)return true;
+ const val=$(id).value;
+ return k==='from'?i.begin.slice(0,10)>=val:k==='until'?i.begin.slice(0,10)<=val:attr(i,k)===val;
+ }));
+ groups=cohorts.map(c=>rows.filter(i=>i.cohort===c));
+ stats=Object.fromEntries(M.map(m=>[m[0],groups.map(g=>aggregate(g,m))]));
+ $('fstatus').textContent=active.length?active.length+' filters applied · '+rows.length+' of '+items.length+' items':'All projects, teams and risk tiers · All evidence';
+ $('counts').innerHTML=groups.map((g,j)=>{
+ const versions=unique(g.map(i=>attr(i,'workflow')));
+ return '<div><b class="'+(j?'c':'b')+'">'+names[j]+'</b> · '+(versions.length===1?versions[0]+' · ':'')+stats.lead[j].total+' validated · '+(g.length-stats.lead[j].total)+' open</div>';
+ }).join('');
+ $('tiles').innerHTML=(stats.ready.some(g=>g.n)&&!stats.effort.some(g=>g.n)?['ready','agent_review','first_pass','checks_passed']:['lead','effort','cost','escaped']).map(k=>{
+ const m=metric(k),[a,b]=stats[k],d=delta(a,b,m);
+ return '<button class="tile" data-k="'+k+'" aria-pressed="'+(k===selected)+'">'+m[1]+(k==='cost'?' · est.':'')+'<div class="value">'+fmt(b.value,m)+'</div><span class="'+d.style+'">'+d.text+'</span> vs '+fmt(a.value,m)+'<small>Measured '+count(b)+' current</small></button>';
+ }).join('');
+ plot();insights();table();listing();
+}
+function plot(){
+ const m=metric(selected),w=Math.max($('chart').clientWidth,260),h=220,week=604800000;
+ $('formula').textContent=m[6]; $('unit').textContent=m[3]+' · '+(m[2]==='money'?data.currency:m[2]);
+ const series=groups.map(g=>{
+ const buckets=new Map();
+ for(const i of g){
+ const t=Math.floor((Date.parse(i.begin)+3*86400000)/week)*week-3*86400000;
+ if(!buckets.has(t))buckets.set(t,[]);
+ buckets.get(t).push(i);
+ }
+ const keys=[...buckets.keys()].sort((a,b)=>a-b);
+ return keys.map(t=>({week:(t-keys[0])/week,date:new Date(t).toISOString().slice(0,10),...aggregate(buckets.get(t),m)}));
+ });
+ const all=series.flat(),max=Math.max(1,...all.map(a=>a.week)),peak=Math.max(.01,...all.map(a=>a.value||0));
+ const top=m[2]==='%'?100:peak*1.12,x=i=>52+(w-73)*i/max,y=v=>h-33-(h-49)*v/top;
+ let svg='',dots=[];
+ for(let i=0;i<=4;i++){
+ let v=top*i/4;
+ svg+='<path stroke="#354047" stroke-dasharray="3 4" d="M52 '+y(v)+' H'+(w-15)+'"/><text x="43" y="'+(y(v)+4)+'" text-anchor="end">'+(v>999?Number((v/1000).toPrecision(2))+'k':+v.toFixed(2))+'</text>';
+ }
+ for(let i=0;i<=max;i+=Math.max(1,Math.ceil(max/Math.floor((w-75)/51))))svg+='<text x="'+x(i)+'" y="'+(h-7)+'" text-anchor="middle">W'+(i+1)+'</text>';
+ series.forEach((s,j)=>{
+ const color=j?'#85debe':'#9cb4ea';let prev;
+ for(const a of s){
+ if(!a.n)continue;
+ const desc=names[j]+' · '+a.date+' · '+fmt(a.value,m)+' · '+count(a)+' measured';
+ if(prev&&a.week===prev.week+1)svg+='<path fill="none" stroke="'+color+'" stroke-width="2.5" '+(j?'':'stroke-dasharray="5 5"')+' d="M'+x(prev.week)+' '+y(prev.value)+' L'+x(a.week)+' '+y(a.value)+'"/>';
+ dots.push('<circle tabindex="0" role="img" aria-label="'+desc+'" cx="'+x(a.week)+'" cy="'+y(a.value)+'" r="5" fill="'+color+'"><title>'+desc+'</title></circle>');
+ prev=a;
+ }
+ });
+ $('chart').innerHTML=dots.length?'<svg viewBox="0 0 '+w+' '+h+'" fill="#acb8bf" font-size="11">'+svg+dots.join('')+'</svg>':'<div class="empty">No measured outcomes for this selection.</div>';
+ $('tip').textContent=dots.length?'Weeks since first acceptance in each cohort · Select a point for details.':'';
+ for(const el of $('chart').querySelectorAll('circle'))el.onfocus=el.onpointerenter=el.onclick=()=>$('tip').textContent=el.getAttribute('aria-label');
+}
+function insights(){
+ const m=metric(selected),[a,b]=stats[selected],d=delta(a,b,m);
+ const weak=Math.min(a.n,b.n)<data.minimum, gap=!a.n||!b.n;
+ const warning=['escaped','under','defects','failure','understanding','debt','misroute','exception'].find(k=>stats[k].every(g=>g.n>=data.minimum)&&delta(...stats[k],metric(k)).score<-.05);
+ const title=gap?'Comparison unavailable':weak?'Small sample':warning?'Check the trade-off':'Check the evidence';
+ const question=warning?metric(warning)[1]+' moved from '+fmt(stats[warning][0].value,metric(warning))+' to '+fmt(stats[warning][1].value,metric(warning))+'. '+({escaped:'Inspect missed risks by initial tier.',under:'Revisit the original routing evidence.',defects:'Compare defect severity and follow-up coverage.',failure:'Inspect recovery records.',understanding:'Check the handoff evidence.',debt:'Look for repeated coupling costs.'}[warning]||'Inspect a matched sample before changing policy.'):'Check quality and risk coverage alongside delivery gains.';
+ const coverage=cohorts.map((c,j)=>names[j]+' '+items.filter(i=>i.cohort===c).length+'/'+(data.expected?data.expected[c]:'?')).join(' · ');
+ $('insight').innerHTML='<div class="eyebrow">Interpretation</div><h3>'+title+'</h3><p>'+m[1]+' · '+fmt(a.value,m)+' → '+fmt(b.value,m)+' <span class="'+d.style+'">('+d.text+')</span><br>Measured '+count(a)+' baseline and '+count(b)+' current.</p><p>'+(gap?'Both cohorts need comparable evidence. Missing values stay unknown.':weak?'Below '+data.minimum+' measured outcomes in at least one cohort. Treat this comparison as exploratory.':question)+'</p><small>Full study · recorded / eligible<br>'+coverage+'<br>'+data.orphans.length+' groups without starts · '+data.skipped+' records reconciled</small>';
+}
+function table(){
+ visible=M.filter(m=>!$('area').selectedIndex||m[5]===$('area').value);
+ const sort=$('order').selectedIndex;
+ function score(m){const s=stats[m[0]];return sort===1?Math.sign(delta(...s,m).score):Math.min(...s.map(a=>a.n/(a.total||1)))}
+ if(sort)visible.sort((a,b)=>sort===3?a[1].localeCompare(b[1]):score(a)-score(b));
+ $('metrics').innerHTML=visible.map(m=>{
+ const [a,b]=stats[m[0]],d=delta(a,b,m);
+ const cells=[a,b].map(g=>'<td>'+fmt(g.value,m)+'<small>'+count(g)+'</small></td>').join('');
+ const inputs=unique([...a.inputs,...b.inputs]);
+ return '<tr class="'+(selected===m[0]?'selected':'')+'"><td><button class="link" data-k="'+m[0]+'">'+m[1]+'</button><small>'+m[5]+'</small></td><td>'+m[3]+'</td>'+cells+'<td class="'+d.style+'">'+d.text+'</td><td>'+label({inputs,n:a.n+b.n})+'</td></tr>';
+ }).join('');
+}
+const value=(i,m)=>known(i,m[0])?fmt(i.v[m[0]]*(m[3]==='rate'?100:1),m):'—';
+function listing(){
+ const m=metric(selected),q=$('search').value.toLowerCase();
+ const matches=rows.filter(i=>(i.project+'/'+i.work).toLowerCase().includes(q)).sort((a,b)=>b.begin.localeCompare(a.begin));
+ const pages=Math.max(1,Math.ceil(matches.length/10));page=Math.min(page,pages-1);
+ $('listing').textContent=matches.length+' items · Open a record to inspect its evidence and gaps. Search applies to this list only.';
+ $('column').textContent=m[1];$('prev').disabled=page===0;$('next').disabled=page>=pages-1;$('page').textContent=(page+1)+' / '+pages;
+ $('items').innerHTML=matches.slice(page*10,page*10+10).map(i=>'<tr><td><button class="link" data-item="'+items.indexOf(i)+'">'+i.project+' / '+i.work+'</button></td><td>'+i.cohort+'</td><td>'+i.begin.slice(0,10)+'</td><td>'+i.tier+'</td><td>'+(i.end?'Validated':'Open')+'</td><td>'+value(i,m)+'</td><td>'+(known(i,selected)?i.b[selected].join(', '):'Unavailable')+'</td></tr>').join('');
+}
+function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;$('dialog').showModal();$('dialog').scrollTop=0}
+function inspect(i){
+ modal(i.project+' / '+i.work,'<p>'+[attr(i,'workflow'),i.team,i.type,i.complexity,i.tier,i.harness,i.model].join(' · ')+'</p><p class="warn">'+i.gaps.join(' · ')+'</p><h3>Evidence trail</h3>'+i.timeline.map(e=>'<p><b>'+e.kind+'</b> · '+e.at+'<br>'+e.ref+' · '+e.basis+'</p>').join('')+'<h3>Measurements</h3>'+M.map(m=>'<p>'+m[1]+' · <b>'+value(i,m)+'</b> · '+(known(i,m[0])?i.b[m[0]].join(', '):'Unavailable in this view')+'</p>').join(''));
+}
+$('guide').onclick=()=>modal('Reading guide','<p>One independently validated outcome counts once across contributors and commits. Compare similar work by type, complexity, team and initial tier. Dates refer to acceptance. The same follow-up window of '+data.window+' days applies to both cohorts.</p><p>Each tile shows the current result against baseline. Change is relative to baseline, or absolute when baseline is zero. Rates use percentage point differences (pp). Mint and peach indicate direction only. A smaller review burden can conceal missed risks.</p><p>Known observations form each denominator. † marks fewer than '+data.minimum+' measured items. Unknown values never count as zero. Direct & derived excludes estimates and self-reports. Total cost estimates use a blended labour rate. Concurrency is allocated before filtering.</p><p>Weekly markers use the same statistic as the table. Breaks indicate missing weeks. Open items are excluded from outcome measures. Compare coverage and work mix before inferring causes.</p><p>CSV exports aggregate rows in the current table. HTML retains all embedded evidence even after filtering. Keep it within its authorised audience.</p><h3>Definitions</h3>'+M.map(m=>'<p><b>'+m[1]+' · '+m[3]+'</b><br>'+m[6]+'</p>').join(''));
+$('close').onclick=()=>$('dialog').close();
+$('filters').onchange=()=>{page=0;render()};
+$('metric').onchange=()=>choose($('metric').value);
+$('area').onchange=$('order').onchange=table;
+$('reset').onclick=()=>{fields.forEach(f=>$(f.id).value='');$('area').selectedIndex=$('order').selectedIndex=0;$('search').value='';choose('lead')};
+$('search').oninput=()=>{page=0;listing()};$('prev').onclick=()=>{page--;listing()};$('next').onclick=()=>{page++;listing()};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-k],[data-item]');if(!el)return;
+ if(el.dataset.k){const jump=el.closest('table');choose(el.dataset.k);if(jump)$('metric').scrollIntoView({block:'center'})}else inspect(items[+el.dataset.item]);
+});
+$('download').onclick=()=>{
+ const context=fields.filter(f=>$(f.id).value).map(f=>f.id+'='+$(f.id).value).join(' | ')||'all';
+ const matrix=[['dataset','version','filters','metric','unit','stat','baseline','baseline_n','baseline_validated','current','current_n','current_validated','delta','baseline_sources','current_sources']];
+ for(const m of visible){const [a,b]=stats[m[0]];matrix.push([data.demo?'synthetic':'study',data.version,context,m[1],m[2]==='money'?data.currency:m[2],m[3],a.value,a.n,a.total,b.value,b.n,b.total,delta(a,b,m).text.replace(/^\+/,'').replace(/^-/,'−'),a.inputs.join('|'),b.inputs.join('|')])}
+ const csv=matrix.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));el.download='tracers-'+(data.demo?'example':'results')+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000);
+};
+$('metric').value=selected;window.addEventListener('resize',plot);render();
+</script></body></html>

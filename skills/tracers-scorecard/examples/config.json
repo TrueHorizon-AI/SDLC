@@ -1,0 +1,12 @@
+{
+  "blended_hourly_cents": 6000,
+  "currency": "USD",
+  "expected": {
+    "baseline": 68,
+    "current": 70
+  },
+  "min_sample": 10,
+  "mode": "personal",
+  "version": "1.0.0",
+  "window_days": 14
+}

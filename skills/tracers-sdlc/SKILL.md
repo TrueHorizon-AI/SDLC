@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.15
+# TRACERS coding loop v1.0.16
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -30,6 +30,8 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 **Preserve engineering knowledge beyond the lifetime of the conversation. Discover and maintain authoritative context, use existing records wherever possible, and leave the smallest sufficient trail for others to continue confidently.**
 
 **Restore safe operation promptly. Preserve accountability under pressure. Make every exception explicit, bounded and temporary, and ensure that deferred obligations are resolved.**
+
+**Measure engineering outcomes. Evaluate speed, cost, quality, understanding and risk together. Use evidence to improve how the team works.**
 
 Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
 
@@ -347,6 +349,14 @@ A disproved assumption, a rejected approach or an identified limitation counts a
 - Before merge, check cumulative risk, required evidence, all decisions, active exceptions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Halt promotion if evidence is missing or rollout conditions are unsafe. Never bypass a failed gate.
 - For temporary flags, migrations and compatibility paths, record an owner and a testable removal condition. For example, retire a legacy adapter once all clients have migrated and monitoring shows zero legacy calls for the agreed period. During stewardship, check that condition and track recurring maintenance problems. Retire obsolete paths through the normal risk and review process.
 - Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests and return to the earliest affected phase. Route material fixes, autonomy expansion and model replacements back through risk review.
+
+### Optional engineering scorecard
+
+Apply the standalone **tracers-scorecard** skill only when requested or enabled for this project and engineer. Its measurement rules are independent of this coding loop. If absent, paused or disabled, continue normally. Never require enrolment, add reviews, weaken controls or delay delivery for measurement.
+
+- At Target, reuse the agreed work ID, cohort, initial tier and outcome boundary. When measurement is requested without a preference, offer private, repository, approved external or disabled storage once. Obtain permission before recording.
+- During Craft and Evaluate, use existing evidence for contributions, active review, waiting, human decisions and costs. Keep scorecard files outside the staged candidate. Never infer attention from elapsed time or understanding from approval.
+- During Steward, count the outcome once on target validation, then add sampled findings and follow-up evidence when available. Regenerate the report from the combined records. State coverage and trade-offs. Keep unavailable values unknown. The scorecard grants no authority to share data or change policy.
 
 ## 6. Emergency and exception handling
 

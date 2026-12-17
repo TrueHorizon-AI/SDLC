@@ -1,0 +1,33 @@
+[
+  {
+    "project": "demo",
+    "work": "sample-1",
+    "ref": "accept-1",
+    "at": "2026-09-01T08:00:00Z",
+    "kind": "start",
+    "basis": "self-reported",
+    "data": {
+      "team": "demo",
+      "cohort": "baseline",
+      "process": "none",
+      "process_version": "none",
+      "type": "defect",
+      "complexity": "small",
+      "tier": "unclassified",
+      "ai": "unknown",
+      "harness": "unknown",
+      "model": "unknown"
+    }
+  },
+  {
+    "project": "demo",
+    "work": "sample-1",
+    "ref": "verify-1",
+    "at": "2026-09-01T10:00:00Z",
+    "kind": "validated",
+    "basis": "self-reported",
+    "data": {
+      "complete": false
+    }
+  }
+]

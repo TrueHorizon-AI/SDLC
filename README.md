@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.15) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.16) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Try it on one change
 
@@ -37,7 +37,15 @@ A local fix becomes a design decision when the server sends one page at a time.
 
 Review **Staged Changes** or the exact patch before commit. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
-Enforcement depends on your harness and CI. Measure time saved in review alongside rework, failed changes and escaped defects.
+Enforcement depends on your harness and CI.
+
+## Measure the impact
+
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.0.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Did review get faster while defects, rework and missed risks stayed under control?
+
+- **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
+- **Use** — Copy the entire [scorecard folder](./skills/tracers-scorecard/) into your harness. With Python 3.9+ and no extra packages, ask the agent to start a private or shared scorecard. You can also choose an approved external folder, pause or opt out.
+- **Share** — Contributors add separate records. Rebuild the HTML and Markdown summary after merging. The [methodology](./skills/tracers-scorecard/references/methodology.md) explains timing, cost, samples and gaps. Measurement adds no approval gates.
 
 <!-- Keep the principles, loop, version and tier table aligned with the standard and skill on each revision. -->
 ## Engineering principles
@@ -57,3 +65,5 @@ Enforcement depends on your harness and CI. Measure time saved in review alongsi
 - **Preserve engineering knowledge beyond the lifetime of the conversation.** Discover and maintain authoritative context, use existing records wherever possible, and leave the smallest sufficient trail for others to continue confidently.
 
 - **Restore safe operation promptly.** Preserve accountability under pressure. Make every exception explicit, bounded and temporary, and ensure that deferred obligations are resolved.
+
+- **Measure engineering outcomes.** Evaluate speed, cost, quality, understanding and risk together. Use evidence to improve how the team works.

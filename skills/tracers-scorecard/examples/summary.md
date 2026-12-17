@@ -1,0 +1,48 @@
+# TRACERS engineering scorecard · Synthetic example
+
+Method v1.0.0 · USD · 14-day follow-up · Minimum sample 10
+
+Counts show measured / validated. Rates use measured outcomes. A dagger marks a small sample.
+Missing evidence stays unavailable. Total cost includes estimated labour. Compare similar work and inspect safety alongside speed.
+
+Pending groups without starts: 0. Duplicate or superseded records: 0.
+
+**Baseline** · 64 recorded / 68 eligible · 2 open
+
+**Current** · 64 recorded / 70 eligible · 3 open
+
+**Follow-up pending** · 12 outcomes. Earliest due 2026-05-19T14:27:00Z.
+
+| Metric | Statistic | Baseline | Current |
+|---|---|---:|---:|
+| Delivery time (h) | median | 6.72 (62/62) | 5.40 (61/61) |
+| Human effort (h) | mean | 1.92 (56/62) | 1.52 (55/61) |
+| Active review (min) | mean | 21.12 (56/62) | 16.42 (55/61) |
+| Escaped defects (%) | rate | 8.93 (56/62) | 9.09 (55/61) |
+| Change failures (%) | rate | 5.36 (56/62) | 3.64 (55/61) |
+| Rework (min) | mean | 17.32 (56/62) | 16.18 (55/61) |
+| Comprehension (%) | rate | 71.43 (42/62) | 75.61 (41/61) |
+| Avoidable interruptions (/item) | mean | 0.39 (59/62) | 0.21 (58/61) |
+| Total cost (USD) | mean | 139.58 (51/62) | 114.94 (50/61) |
+| Misclassification (%) | rate | 7.55 (53/62) | 9.62 (52/61) |
+| Escaped risk (%) | rate | 3.77 (53/62) | 5.77 (52/61) |
+| Maintenance effort (min) | mean | 16.50 (56/62) | 19.25 (55/61) |
+| Architecture exceptions (%) | rate | 5.66 (53/62) | 5.77 (52/61) |
+| Waiting for review (min) | median | 84.00 (62/62) | 51.00 (61/61) |
+| Planning (min) | mean | 17.32 (56/62) | 16.20 (55/61) |
+| Implementation (min) | mean | 70.41 (56/62) | 51.02 (55/61) |
+| Corrective work (min) | mean | 6.50 (56/62) | 7.31 (55/61) |
+| All interventions (/item) | mean | 1.93 (59/62) | 1.74 (58/61) |
+| Productive input (/item) | mean | 0.51 (59/62) | 0.50 (58/61) |
+| Required oversight (/item) | mean | 0.90 (59/62) | 0.90 (58/61) |
+| Corrective input (/item) | mean | 0.14 (59/62) | 0.14 (58/61) |
+| No avoidable intervention (%) | rate | 61.02 (59/62) | 79.31 (58/61) |
+| AI spend (USD) | mean | 2.06 (59/62) | 3.95 (58/61) |
+| Unnecessary escalations (%) | rate | 1.89 (53/62) | 1.92 (52/61) |
+| Under-classification (%) | rate | 5.66 (53/62) | 7.69 (52/61) |
+| Time to first candidate (min) | median | 402.50 (54/62) | 295.50 (54/61) |
+| Agent review time (min) | mean | 2.84 (54/62) | 2.84 (54/61) |
+| Review findings (/item) | mean | 0.13 (54/62) | 0.13 (54/61) |
+| First-pass acceptance (%) | rate | 70.37 (54/62) | 77.78 (54/61) |
+| First-pass checks (%) | mean | 97.04 (54/62) | 97.78 (54/61) |
+| New evidence (%) | rate | 7.55 (53/62) | 7.69 (52/61) |
