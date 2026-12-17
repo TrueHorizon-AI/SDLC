@@ -4,11 +4,45 @@ TRACERS helps teams ship with AI coding agents while keeping human review focuse
 
 The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.20) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
+## Set up your coding agent
+
+Open the repository where you want to use TRACERS and paste this into your coding agent.
+
+```text
+Set up TRACERS for this repository only. Inspect the project instructions
+and existing skills first. Preserve local rules and customisations.
+
+Resolve main at https://github.com/TrueHorizon-AI/SDLC to a commit SHA.
+Copy the complete skills/tracers-sdlc folder at that revision into
+this harness’s project skills directory. Reuse an existing installation.
+If it differs, show me the differences before replacing anything.
+
+If this harness lacks native skills, put the folder in docs/tracers-sdlc
+and reference its SKILL.md from the project instructions. Add one short
+instruction to apply TRACERS to implementation and review if needed.
+Flag conflicts and keep stricter controls in place.
+
+Verify the installed files against that revision. Report the version, SHA,
+paths changed and how to invoke it in a fresh session. Leave changes
+unstaged. Skip global settings, hooks, CI, scorekeeping and commits.
+```
+
+For manual setup, copy the complete [skill folder](./skills/tracers-sdlc/) to the path below. For a team rollout, replace `main` in the prompt with an approved commit SHA and review the diff before sharing it.
+
+| Harness | Project folder | Invoke explicitly |
+| --- | --- | --- |
+| [Codex CLI or IDE](https://developers.openai.com/codex/skills/) | `.agents/skills/tracers-sdlc/` | `$tracers-sdlc` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/tracers-sdlc/` | `/tracers-sdlc` |
+
+**Check activation in a fresh session** with this read-only prompt.
+
+> Load TRACERS and show its local path and version. How would you handle a typo versus a public API change? Make no changes.
+
+Expect a T0 batch summary for a simple typo and at least T2 with independent review and live owner approval before committing a public API change. If the skill wasn't loaded, name it explicitly or point the agent to the installed `SKILL.md`. Installing the skill alone does not provision reviewers or enforce Git checks.
+
 ## Try it on one change
 
-1. Download the HTML standard and open it in a browser.
-2. Copy [tracers-sdlc](./skills/tracers-sdlc/) into your harness’s skills directory or use the standalone SKILL.md as project instructions.
-3. Specify the task, ticket if available and permitted actions.
+Give the agent the task, any ticket reference and the actions it may take. Open the [HTML standard](./index.html) locally for the full review rules.
 
 > Follow TRACERS. Sort invoices by date. Run the checks and stage the change for review. Leave the commit to me.
 
