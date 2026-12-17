@@ -40,7 +40,7 @@ For manual setup, copy the complete [skill folder](./skills/tracers-sdlc/) to th
 
 Expect a T0 batch summary for a simple typo and at least T2 with independent review and live owner approval before committing a public API change. If the skill wasn't loaded, name it explicitly or point the agent to the installed `SKILL.md`. Installing the skill alone does not provision reviewers or enforce Git checks.
 
-**Supply context automatically.** The skill directs the agent to look up relevant decisions with Git before coding and review. A harness can [supply that history up front](./skills/tracers-sdlc/references/context.md) so discovery relies less on the model. The optional helper reads local history without installing hooks or adding an approval step.
+**Context retrieval.** The skill directs the agent to look up relevant decisions before coding and review. Teams with a custom harness can [connect the optional Git history helper](./skills/tracers-sdlc/references/context.md) to supply that context up front.
 
 ## Try it on one change
 
@@ -113,3 +113,7 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) w
 - **Restore safe operation promptly.** Preserve accountability under pressure. Make every exception explicit, bounded and temporary, and ensure that deferred obligations are resolved.
 
 - **Measure engineering outcomes.** Evaluate speed, cost, quality, understanding and risk together. Use evidence to improve how the team works.
+
+## Roadmap
+
+**Optional context preloading.** Add ready-to-use harness integrations that automatically supply relevant engineering decisions before implementation and review. Test whether this helps smaller and open-weight models make more accurate decisions with fewer unnecessary questions, while tracking missed defects and unsafe approvals.
