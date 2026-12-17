@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.20) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.21) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -40,6 +40,8 @@ For manual setup, copy the complete [skill folder](./skills/tracers-sdlc/) to th
 
 Expect a T0 batch summary for a simple typo and at least T2 with independent review and live owner approval before committing a public API change. If the skill wasn't loaded, name it explicitly or point the agent to the installed `SKILL.md`. Installing the skill alone does not provision reviewers or enforce Git checks.
 
+**Supply context automatically.** The skill directs the agent to look up relevant decisions with Git before coding and review. A harness can [supply that history up front](./skills/tracers-sdlc/references/context.md) so discovery relies less on the model. The optional helper reads local history without installing hooks or adding an approval step.
+
 ## Try it on one change
 
 Give the agent the task, any ticket reference and the actions it may take. Open the [HTML standard](./index.html) locally for the full review rules.
@@ -52,11 +54,11 @@ A local fix becomes a design decision when the server sends one page at a time.
 
 ## How the skill guides the coding loop
 
-- **Target** — Find the goal and relevant backlog discussions. For T2 and T3 changes to existing behaviour, read the relevant commit bodies and cite the decision that governs the change.
+- **Target** — Find the goal and relevant backlog decisions. Automatically gather scoped history for T2 and T3 changes to existing behaviour.
 - **Risk** — Scale planning and review to each change and the combined impact of related work.
 - **Architect** — Separate established rules from assumptions. Resolve material uncertainty before coding. Protect drafts and user intent through retries, delays and competing edits.
 - **Craft** — Stage one change at a time when authorised. Reassess stalled fixes and escalate scope changes.
-- **Evaluate** — Run checks. An independent reviewer derives a key expected result from its source and challenges both the test and the code. Block on critical or material findings.
+- **Evaluate** — Independently derive the expected result and challenge both tests and code. Escalate unresolved technical doubt to a more capable reviewer. Block on critical or material findings.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
 
@@ -69,7 +71,7 @@ A local fix becomes a design decision when the server sends one page at a time.
 | T2 · Material | Change a public API | Independent agent review and live approval from the named owner before each commit |
 | T3 · Critical | Change tenant isolation | The technical owner approves the design first. Two qualified humans approve each commit, one outside the authoring context. |
 
-At a live checkpoint the agent explains the user impact, recommends a direction and asks one specific question. Evidence follows. A clarification keeps the change paused.
+At a live checkpoint the agent explains the user impact, recommends a direction and asks one specific question. Keep detailed evidence in the review record. Surface the risks and gaps that matter to the decision. A clarification keeps the change paused.
 
 > **T2 · Manual review required · Paused · A7.** Customers can still see their orders during a catalog timeout. I recommend omitting the optional label until the catalog recovers. Maya, do you approve that fallback for A7?
 
@@ -79,7 +81,7 @@ The optional [Git compliance checker](./skills/tracers-sdlc/references/complianc
 
 ## Measure the impact
 
-The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Check whether each patch had the right tier, belonged in its review batch and matched the reviewed revision. See which reviews clarified a decision, changed direction or caught a defect. Compare time to first candidate, verified delivery and stable operation alongside rework and unresolved issues.
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Check whether each patch had the right tier, belonged in its review batch and matched the reviewed revision. See which reviews clarified a decision, changed direction or caught a defect. Compare avoidable interruptions and active review time with correctness, rework, missed reviews and time to stable delivery.
 
 - **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
 - **Use** — Copy the entire [scorecard folder](./skills/tracers-scorecard/) into your harness. With Python 3.9+ and no extra packages, ask the agent to start a private or shared scorecard. You can also choose an approved external folder, pause or opt out.
@@ -95,6 +97,8 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) w
 - **Preserve user intent across delays, failures, retries and competing operations.** Protect work in progress and make the result of each action clear.
 
 - **Automate what can be objectively verified.** Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.
+
+- **Increase the intelligence available to the agent before increasing the obligations placed on the human.**
 
 - **Plan in proportion to risk.** Seek human direction while consequential decisions are still inexpensive to change. Preserve autonomy over routine engineering decisions.
 
