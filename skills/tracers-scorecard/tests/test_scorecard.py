@@ -62,6 +62,59 @@ class Measures(unittest.TestCase):
         with self.assertRaises(ValueError):
             build([clone(event,data=dict(passed=2,checks=1))],CFG)
 
+    def test_human_decisions(self):
+        entries=[dict(slot='r1',outcome='clarified',unnecessary=False),
+                 dict(slot='r2',outcome='technical')]
+        def evaluate(ds):
+            event=clone(FINAL,kind='evaluation',data=dict(human_decisions=ds))
+            return build(ONE+[event],CFG)['items'][0]['v']
+        self.assertNotIn('decisions',build(ONE,CFG)['items'][0]['v'])
+        self.assertEqual(evaluate([])['decisions'],0)
+        values=evaluate(entries)
+        self.assertEqual(values['decisions'],2)
+        self.assertNotIn('unnecessary',values)
+        self.assertEqual(values['decision_clarified'],1)
+        self.assertEqual(values['decision_technical'],1)
+        self.assertEqual(values['decision_approved'],0)
+        entries[1]['unnecessary']=True
+        self.assertEqual(evaluate(entries)['unnecessary'],1)
+        with self.assertRaisesRegex(ValueError,'decision slot'):
+            evaluate(entries+[dict(slot='r1',outcome='approved')])
+        with self.assertRaises(ValueError):
+            evaluate([dict(slot='r1',outcome='pending')])
+
+    def test_stable_elapsed_and_effort(self):
+        def observed(**values):
+            item=clone(OBS,data=values)
+            return build([START,PART,REVIEW,FINAL,item],CFG)['items'][0]['v']
+        clear=observed(stability='clear',rework_minutes=0)
+        self.assertEqual(clear['lead'],clear['stable_time'])
+        self.assertEqual(clear['effort'],clear['full_effort'])
+        fixed=observed(stability='restored',last_verified=OBS['at'],rework_minutes=90)
+        self.assertAlmostEqual(fixed['stable_time'],fixed['lead']+24*CFG['window_days'])
+        self.assertAlmostEqual(fixed['full_effort'],fixed['effort']+1.5)
+        unresolved=observed(stability='open',rework_minutes=10)
+        self.assertEqual(unresolved['unstable'],1)
+        self.assertNotIn('stable_time',unresolved)
+        unknown=observed(defects=0)
+        self.assertNotIn('unstable',unknown)
+        self.assertNotIn('full_effort',unknown)
+        with self.assertRaisesRegex(ValueError,'conflicts'):
+            observed(stability='clear',defects=1)
+        for stamp in [FINAL['at'],'2099-01-01T00:00:00Z']:
+            with self.assertRaisesRegex(ValueError,'within follow-up'):
+                observed(stability='restored',last_verified=stamp)
+        with self.assertRaisesRegex(ValueError,'repair time'):
+            observed(stability='restored')
+
+    def test_legacy_and_current_measurements_can_coexist(self):
+        old=[dict(r,version='1.0.0') for r in ONE if r['kind']!='followup']
+        old.append(clone(OBS,version='1.0.0',data=dict(defects=0,failed=False)))
+        data=build(old,dict(CFG,version='1.0.0'))
+        self.assertNotIn('stable_time',data['items'][0]['v'])
+        update=clone(FINAL,kind='evaluation',data=dict(human_decisions=[]))
+        self.assertEqual(build(old+[update],CFG)['items'][0]['v']['decisions'],0)
+
     def test_example(self):
         data=build(ALL,CFG)
         self.assertEqual(len(data['items']),128)

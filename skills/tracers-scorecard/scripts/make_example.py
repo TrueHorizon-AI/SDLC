@@ -22,7 +22,7 @@ def generate():
             tier = [1,2,0,1,2,3,1,2][index]
             scale = tier+1
             add('start',begin,dict(team=['North','South'][(j//8+index)%2],cohort=cohort,
-                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.16'][c],
+                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.17'][c],
                     type=['feature','defect','maintenance','feature','defect','incident','maintenance','feature'][index],
                     complexity=['small','small','medium','large'][tier],tier='T'+str(tier),
                     harness=['Orbit','Relay'][int(j%3==0)],model=['Quartz','Slate'][int(j%5==0)],
@@ -50,15 +50,22 @@ def generate():
                 add('contribution',tick,d,('self-reported' if j%13==7 else 'estimated' if j%17==5 else 'observed'))
             add('validated',end,dict(complete=j%26!=8,waiting_minutes=rng.randint(10,36)+scale*(24-c*12)))
             if j%8!=6:
-                add('evaluation',end,dict(first_ready=iso(begin+timedelta(minutes=delay-13*scale)),
+                count=2 if tier==3 else int(tier>=2 or (tier==1 and j%5==0))
+                categories=['approved','clarified','approved','technical','product','defect','approved']
+                decisions=[dict(slot='review-'+str(i+1),outcome=categories[(j+i+c)%len(categories)],
+                                unnecessary=tier==1 and j%2==1) for i in range(count)]
+                add('evaluation',end,dict(human_decisions=decisions,first_ready=iso(begin+timedelta(minutes=delay-13*scale)),
                     agent_review_seconds=60*scale+5*(j%7),findings=int(j%4==2),
                     checks=10,passed=10-int(j%(4+c)==0)))
             if j%10!=3:
                 fail = (j+2)%(17+6*c)==0
                 issue = j%(12+3*c)==1
+                needs_repair=fail or issue or j%5==0
+                state='clear' if not needs_repair else ('open' if j%15==0 else 'restored')
+                repair={'last_verified':iso(end+timedelta(hours=3+12*(j%11)))} if state=='restored' else {}
                 add('followup',end+timedelta(days=14),dict(failed=fail,defects=int(issue),
-                    rework_minutes=10+40*issue+70*fail,debt_minutes=rng.randint(3,12)*scale,
-                    incident_cents=9000*fail,remediation_cents=1000+4000*issue+7000*fail))
+                    stability=state,**repair,rework_minutes=10*needs_repair+40*issue+70*fail,debt_minutes=rng.randint(3,12)*scale,
+                    incident_cents=9000*fail,remediation_cents=1000*needs_repair+4000*issue+7000*fail))
             if j%6!=4:
                 under = tier<=1 and j%(19-14*c)==0
                 route = 'under' if under else ('over' if tier>1 and j%17==1 else 'new-evidence' if j%13==3 else 'correct')

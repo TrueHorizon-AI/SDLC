@@ -1,6 +1,6 @@
 # TRACERS engineering scorecard · Synthetic example
 
-Method v1.0.0 · USD · 14-day follow-up · Minimum sample 10
+Method v1.1.0 · USD · 14-day follow-up · Minimum sample 10
 
 Counts show measured / validated. Rates use measured outcomes. A dagger marks a small sample.
 Missing evidence stays unavailable. Total cost includes estimated labour. Compare similar work and inspect safety alongside speed.
@@ -15,15 +15,18 @@ Pending groups without starts: 0. Duplicate or superseded records: 0.
 
 | Metric | Statistic | Baseline | Current |
 |---|---|---:|---:|
-| Delivery time (h) | median | 6.72 (62/62) | 5.40 (61/61) |
+| Time to verified delivery (h) | median | 6.72 (62/62) | 5.40 (61/61) |
+| Time to stable outcome (h) | median | 7.38 (51/62) | 5.72 (50/61) |
+| Unresolved at window close (%) | rate | 8.93 (56/62) | 9.09 (55/61) |
+| Effort including rework (h) | mean | 2.07 (51/62) | 1.67 (50/61) |
 | Human effort (h) | mean | 1.92 (56/62) | 1.52 (55/61) |
 | Active review (min) | mean | 21.12 (56/62) | 16.42 (55/61) |
 | Escaped defects (%) | rate | 8.93 (56/62) | 9.09 (55/61) |
 | Change failures (%) | rate | 5.36 (56/62) | 3.64 (55/61) |
-| Rework (min) | mean | 17.32 (56/62) | 16.18 (55/61) |
+| Rework (min) | mean | 10.54 (56/62) | 9.82 (55/61) |
 | Comprehension (%) | rate | 71.43 (42/62) | 75.61 (41/61) |
 | Avoidable interruptions (/item) | mean | 0.39 (59/62) | 0.21 (58/61) |
-| Total cost (USD) | mean | 139.58 (51/62) | 114.94 (50/61) |
+| Total cost (USD) | mean | 132.92 (51/62) | 108.74 (50/61) |
 | Misclassification (%) | rate | 7.55 (53/62) | 9.62 (52/61) |
 | Escaped risk (%) | rate | 3.77 (53/62) | 5.77 (52/61) |
 | Maintenance effort (min) | mean | 16.50 (56/62) | 19.25 (55/61) |
@@ -38,11 +41,21 @@ Pending groups without starts: 0. Duplicate or superseded records: 0.
 | Corrective input (/item) | mean | 0.14 (59/62) | 0.14 (58/61) |
 | No avoidable intervention (%) | rate | 61.02 (59/62) | 79.31 (58/61) |
 | AI spend (USD) | mean | 2.06 (59/62) | 3.95 (58/61) |
-| Unnecessary escalations (%) | rate | 1.89 (53/62) | 1.92 (52/61) |
+| Over-classified changes (%) | rate | 1.89 (53/62) | 1.92 (52/61) |
 | Under-classification (%) | rate | 5.66 (53/62) | 7.69 (52/61) |
 | Time to first candidate (min) | median | 402.50 (54/62) | 295.50 (54/61) |
 | Agent review time (min) | mean | 2.84 (54/62) | 2.84 (54/61) |
 | Review findings (/item) | mean | 0.13 (54/62) | 0.13 (54/61) |
 | First-pass acceptance (%) | rate | 70.37 (54/62) | 77.78 (54/61) |
 | First-pass checks (%) | mean | 97.04 (54/62) | 97.78 (54/61) |
+| Human decisions (/item) | mean | 0.78 (54/62) | 0.78 (54/61) |
+| Approved as proposed (/item) | mean | 0.33 (54/62) | 0.35 (54/61) |
+| Approved after clarification (/item) | mean | 0.11 (54/62) | 0.13 (54/61) |
+| Technical direction changed (/item) | mean | 0.09 (54/62) | 0.09 (54/61) |
+| Product assumption corrected (/item) | mean | 0.11 (54/62) | 0.09 (54/61) |
+| Defect caught by a human (/item) | mean | 0.13 (54/62) | 0.11 (54/61) |
+| Unnecessary human referrals (/item) | mean | 0.03 (34/62) | 0.03 (34/61) |
 | New evidence (%) | rate | 7.55 (53/62) | 7.69 (52/61) |
+
+Check unresolved share and coverage alongside time to stability. Each median uses its own measured sample.
+Human decisions count each person’s completed checkpoint once. Unnecessary referrals can overlap the five primary outcomes.

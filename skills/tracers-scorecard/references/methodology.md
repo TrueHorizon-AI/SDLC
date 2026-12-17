@@ -1,4 +1,4 @@
-# Engineering scorecard methodology v1.0.0
+# Engineering scorecard methodology v1.1.0
 
 ## Frame the comparison before collecting
 
@@ -35,6 +35,37 @@ Count one human decision or redirect per distinct need, even across multiple mes
 
 All interventions = sum of the four counts. Report each per measured outcome and the share with zero avoidable interruptions. A required review remains valuable. Examine skipped reviews independently. Fewer interactions alone cannot establish autonomy or safety.
 
+### Contribution of human review
+
+Use existing evidence after a decision. One checkpoint means one person’s decision about one candidate or design. Capture it once across messages and branches with a stable opaque `slot`. Distinct required reviewers have distinct slots. A revised candidate with a fresh decision gets a new slot. A clarification and the resulting approval on the same revision share one slot. Preserve the authoritative approval record separately.
+
+The outcome owner reconciles all slots into `evaluation.human_decisions`. Use a complete list only. An empty list asserts that there were no human decisions to make. Omit the field for incomplete records, unresolved holds, pending sign-offs or simulated operators. Never infer an outcome from silence, timing or an agent’s own verdict. Update a partial evaluation by superseding the complete event with the combined data.
+
+Choose the primary documented effect in the following order if more than one applies.
+
+| Outcome | Evidence |
+|---|---|
+| `defect` | The human identified an actual implementation defect. |
+| `product` | The human corrected a requirement or mistaken business assumption. |
+| `technical` | The human redirected the technical approach. |
+| `clarified` | The human approved the unchanged proposal after clarification. |
+| `approved` | The human accepted the proposal as presented. |
+
+Record whether the referral was `unnecessary` as a separate boolean only where an independent assessment supports it. Judge against the policy and evidence available at the time. Required oversight is appropriate even if the operator suggested no edits. A referral can be unnecessary and still produce useful information. The escalation measure counts only items with at least one decision and a known assessment for every slot. The separate routing measure concerns the initial tier choice. Keep the two distinct.
+
+For example, `"human_decisions": [{"slot":"r1","outcome":"clarified","unnecessary":false},{"slot":"r2","outcome":"technical"}]` counts two decisions, one in each category. Its escalation assessment is incomplete. The table and CSV show mean counts per measured work item. The expanded HTML comparison shows totals and item coverage. Do not add these decisions to intervention counts or treat unchanged approvals as waste. Never use these results to rank reviewers.
+
+### Time to a stable outcome
+
+Start all three clocks at acceptance. Calculate each duration per outcome in UTC, then take the median for each cohort. Time to first candidate ends at first review readiness (minutes). Time to verified delivery ends at first target validation (hours). Time to stability ends when the validated outcome last became correct and remained so through the agreed follow-up window (hours). Record stability only after the full window, measured from validation. The end of the window is the observation cutoff, not an automatic addition to elapsed time.
+
+- `clear` — The outcome held without an attributable defect, failure or corrective work. Use the initial validation time. Confirm this from evidence, even when no issue was reported.
+- `restored` — An attributable issue was corrected and the outcome was verified again. Supply the UTC `last_verified` timestamp of the last successful repair after validation and at or before cutoff. If an issue recurred, use the final successful revalidation. Do not substitute a ticket closure or patch creation date.
+- `open` — An issue remained unresolved at cutoff. Count it in the unresolved share and exclude it from the median time to stability. A repair later than cutoff does not alter this historical assessment.
+- Omit `stability` for immature, unavailable or unconfirmed observations. Missing evidence stays out of both stability measures. Never infer stability from passing tests or the absence of an incident record.
+
+Example with a 14-day window and acceptance at 08:00 UTC. Ready at 09:00, verified at 10:00 and repaired at 12:00 the next day gives 60 minutes, 2 hours and 28 hours if the repair held. Waiting and investigation are already included. Do not add rework minutes to elapsed time. Effort including rework = measured pre-validation person-hours + attributable active follow-up correction minutes / 60, once per item with both inputs, even if unresolved. Keep total cost attribution unchanged. Compare the measured denominators and unresolved share alongside speed. Different samples can distort the comparison, so avoid subtracting medians or treating an unresolved case as fast delivery.
+
 ### Quality, maintenance and economics
 
 - Use a fixed `window_days` after validation (example 14). Observe only that interval even when entering data later. Count confirmed attributable defects, and mark a change failure for an urgent corrective release, rollback or recovery. Rates count affected outcomes once. Missing or immature follow-up never counts as success. This outcome-based rate differs from a per-deployment rate.
@@ -48,6 +79,8 @@ All interventions = sum of the four counts. Report each per measured outcome and
 - Revisit the hypothesis with the team. Identify one evidence-backed adjustment, an owner, a guardrail and a date or sample for reassessment. Repeat under a new process version. Track benefits alongside new failures and engineering debt. The scorecard observes enforcement by other systems and never grants an exception.
 
 ## Storage and reconciliation
+
+The v1.1.0 reader accepts original v1.0.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.1.0 events in a shared store. Do not rewrite historical inputs.
 
 Each event occupies `records/YYYY/MM/<uuid>.json`. A project and work pair has one start, validation, evaluation, follow-up and audit slot plus any number of unique contribution slots. Coordinate the outcome owner and stable slot names before branching. Use random IDs for new evidence. Keep the same UUID on replay. Commit only approved configuration and individual event files. Each branch can add records independently. Merge normally and regenerate locally from the union.
 

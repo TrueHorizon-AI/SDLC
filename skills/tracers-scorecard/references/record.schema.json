@@ -136,7 +136,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -298,7 +299,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -383,7 +385,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -444,6 +447,11 @@
               "minimum": 0,
               "type": "integer"
             },
+            "last_verified": {
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+              "type": "string"
+            },
             "remediation_cents": {
               "maximum": 1000000000,
               "minimum": 0,
@@ -453,6 +461,14 @@
               "maximum": 1000000000,
               "minimum": 0,
               "type": "integer"
+            },
+            "stability": {
+              "enum": [
+                "clear",
+                "restored",
+                "open"
+              ],
+              "type": "string"
             }
           },
           "required": [],
@@ -486,7 +502,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -549,6 +566,37 @@
               "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
               "type": "string"
             },
+            "human_decisions": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "approved",
+                      "clarified",
+                      "technical",
+                      "product",
+                      "defect"
+                    ],
+                    "type": "string"
+                  },
+                  "slot": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+                    "type": "string"
+                  },
+                  "unnecessary": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "slot",
+                  "outcome"
+                ],
+                "type": "object"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
             "passed": {
               "maximum": 1000000000,
               "minimum": 0,
@@ -586,7 +634,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -697,7 +746,8 @@
         },
         "version": {
           "enum": [
-            "1.0.0"
+            "1.0.0",
+            "1.1.0"
           ],
           "type": "string"
         },
@@ -720,5 +770,5 @@
       "type": "object"
     }
   ],
-  "title": "TRACERS Scorecard 1.0.0"
+  "title": "TRACERS Scorecard 1.1.0"
 }

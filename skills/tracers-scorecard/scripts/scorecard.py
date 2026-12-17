@@ -55,6 +55,8 @@ def render(data, out, demo=False):
             label = '—' if value is None else f'{value:.2f}' + ('†' if n<data['minimum'] else '')
             cells.append(f'{label} ({n}/{total})')
         lines.append('| '+' | '.join([name+' ('+(data['currency'] if unit=='money' else unit)+')',stat,*cells])+' |')
+    lines.extend(['','Check unresolved share and coverage alongside time to stability. Each median uses its own measured sample.',
+                  'Human decisions count each person’s completed checkpoint once. Unnecessary referrals can overlap the five primary outcomes.'])
     write(out/'scorecard.html',template.replace('__DATA__',encoded))
     write(out/'summary.md','\n'.join(lines)+'\n')
     print(out/'scorecard.html',out/'summary.md',sep='\n')

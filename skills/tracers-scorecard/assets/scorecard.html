@@ -78,6 +78,11 @@ dialog p{line-height:1.6}.empty{text-align:center;padding:40px;color:var(--sub)}
 </article><aside id="insight"></aside></div>
 <div class="row"><h2>Outcome measures</h2><div class="actions"><select id="area" aria-label="Measurement area"></select><select id="order" aria-label="Sort measures"><option>Default order</option><option>Concerns first</option><option>Lowest coverage first</option><option>Alphabetical</option></select></div></div>
 <p>Choose a measure to explore its trend. Counts show measured / validated. <span class="warn">†</span> Small sample.</p>
+<details id="outcomes"><summary>Compare the three delivery stages and human decisions</summary>
+<div id="journey" class="table"></div>
+<p>Time starts at acceptance. Unresolved outcomes are excluded from time to stability. Each measure has its own coverage. Compare the same follow-up window and assess the unresolved share before interpreting a faster median.</p>
+<div id="decisions" class="table"></div>
+<p>Totals count documented decisions in complete records for the selected work. The five primary outcomes are mutually exclusive. Unnecessary escalation is assessed separately and can overlap. Approval without edits can be valuable.</p></details>
 <div class="table"><table><thead><tr><th>Measure</th><th>Statistic</th><th class="b">Baseline</th><th class="c">Current</th><th>Change</th><th>Evidence</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <section id="work"><div class="row"><h2>Work items</h2><input type="search" aria-label="Find work item" placeholder="Find work ID" id="search"></div>
 <p id="listing"></p><div class="table"><table><thead><tr><th>Work item</th><th>Cohort</th><th>Accepted</th><th>Tier</th><th>Status</th><th id="column"></th><th>Evidence</th></tr></thead><tbody id="items"></tbody></table></div>
@@ -140,6 +145,14 @@ function render(){
  const m=metric(k),[a,b]=stats[k],d=delta(a,b,m);
  return '<button class="tile" data-k="'+k+'" aria-pressed="'+(k===selected)+'">'+m[1]+(k==='cost'?' · est.':'')+'<div class="value">'+fmt(b.value,m)+'</div><span class="'+d.style+'">'+d.text+'</span> vs '+fmt(a.value,m)+'<small>Measured '+count(b)+' current</small></button>';
  }).join('');
+ function comparison(id,keys,totals){
+ $(id).innerHTML='<table><thead><tr><th>'+(totals?'Recorded decisions':'Delivery')+'</th><th>Baseline</th><th>Current</th></tr></thead><tbody>'+keys.map(k=>{
+ const m=metric(k);
+ return '<tr><td><button data-k="'+k+'" class="link">'+m[1]+'</button></td>'+stats[k].map(a=>'<td>'+(totals&&a.n?Math.round(a.value*a.n):fmt(a.value,m))+'<small>'+count(a)+' items</small></td>').join('')+'</tr>';
+ }).join('')+'</tbody></table>';
+ }
+ comparison('journey',['ready','lead','stable_time','unstable','full_effort'],false);
+ comparison('decisions',M.filter(m=>m[5]==='Human decisions').map(m=>m[0]),true);
  plot();insights();table();listing();
 }
 function plot(){
@@ -182,9 +195,13 @@ function insights(){
  const weak=Math.min(a.n,b.n)<data.minimum, gap=!a.n||!b.n;
  const warning=['escaped','under','defects','failure','understanding','debt','misroute','exception'].find(k=>stats[k].every(g=>g.n>=data.minimum)&&delta(...stats[k],metric(k)).score<-.05);
  const title=gap?'Comparison unavailable':weak?'Small sample':warning?'Check the trade-off':'Check the evidence';
- const question=warning?metric(warning)[1]+' moved from '+fmt(stats[warning][0].value,metric(warning))+' to '+fmt(stats[warning][1].value,metric(warning))+'. '+({escaped:'Inspect missed risks by initial tier.',under:'Revisit the original routing evidence.',defects:'Compare defect severity and follow-up coverage.',failure:'Inspect recovery records.',understanding:'Check the handoff evidence.',debt:'Look for repeated coupling costs.'}[warning]||'Inspect a matched sample before changing policy.'):'Check quality and risk coverage alongside delivery gains.';
+ let question=warning?metric(warning)[1]+' moved from '+fmt(stats[warning][0].value,metric(warning))+' to '+fmt(stats[warning][1].value,metric(warning))+'. '+({escaped:'Inspect missed risks by initial tier.',under:'Revisit the original routing evidence.',defects:'Compare defect severity and follow-up coverage.',failure:'Inspect recovery records.',understanding:'Check the handoff evidence.',debt:'Look for repeated coupling costs.'}[warning]||'Inspect a matched sample before changing policy.'):'Check quality and risk coverage alongside delivery gains.';
+ if(selected==='stable_time'){
+ const health=stats.unstable.map(a=>fmt(a.value,metric('unstable'))+' ('+count(a)+')');
+ question='Unresolved at cutoff, baseline → current: '+health.join(' → ')+'. Unresolved items are excluded from the stability median.';
+ }
  const coverage=cohorts.map((c,j)=>names[j]+' '+items.filter(i=>i.cohort===c).length+'/'+(data.expected?data.expected[c]:'?')).join(' · ');
- $('insight').innerHTML='<div class="eyebrow">Interpretation</div><h3>'+title+'</h3><p>'+m[1]+' · '+fmt(a.value,m)+' → '+fmt(b.value,m)+' <span class="'+d.style+'">('+d.text+')</span><br>Measured '+count(a)+' baseline and '+count(b)+' current.</p><p>'+(gap?'Both cohorts need comparable evidence. Missing values stay unknown.':weak?'Below '+data.minimum+' measured outcomes in at least one cohort. Treat this comparison as exploratory.':question)+'</p><small>Full study · recorded / eligible<br>'+coverage+'<br>'+data.orphans.length+' groups without starts · '+data.skipped+' records reconciled</small>';
+ $('insight').innerHTML='<div class="eyebrow">Interpretation</div><h3>'+title+'</h3><p>'+m[1]+' · '+fmt(a.value,m)+' → '+fmt(b.value,m)+' <span class="'+d.style+'">('+d.text+')</span><br>Measured '+count(a)+' baseline and '+count(b)+' current.</p><p>'+(gap?'Both cohorts need comparable evidence. Missing values stay unknown.':weak?'Below '+data.minimum+' measured outcomes in at least one cohort. Treat this comparison as exploratory.'+(selected==='stable_time'?' '+question:''):question)+'</p><small>Full study · recorded / eligible<br>'+coverage+'<br>'+data.orphans.length+' groups without starts · '+data.skipped+' records reconciled</small>';
 }
 function table(){
  visible=M.filter(m=>!$('area').selectedIndex||m[5]===$('area').value);
@@ -211,7 +228,7 @@ function modal(title,html){$('title').textContent=title;$('body').innerHTML=html
 function inspect(i){
  modal(i.project+' / '+i.work,'<p>'+[attr(i,'workflow'),i.team,i.type,i.complexity,i.tier,i.harness,i.model].join(' · ')+'</p><p class="warn">'+i.gaps.join(' · ')+'</p><h3>Evidence trail</h3>'+i.timeline.map(e=>'<p><b>'+e.kind+'</b> · '+e.at+'<br>'+e.ref+' · '+e.basis+'</p>').join('')+'<h3>Measurements</h3>'+M.map(m=>'<p>'+m[1]+' · <b>'+value(i,m)+'</b> · '+(known(i,m[0])?i.b[m[0]].join(', '):'Unavailable in this view')+'</p>').join(''));
 }
-$('guide').onclick=()=>modal('Reading guide','<p>One independently validated outcome counts once across contributors and commits. Compare similar work by type, complexity, team and initial tier. Dates refer to acceptance. The same follow-up window of '+data.window+' days applies to both cohorts.</p><p>Each tile shows the current result against baseline. Change is relative to baseline, or absolute when baseline is zero. Rates use percentage point differences (pp). Mint and peach indicate direction only. A smaller review burden can conceal missed risks.</p><p>Known observations form each denominator. † marks fewer than '+data.minimum+' measured items. Unknown values never count as zero. Direct & derived excludes estimates and self-reports. Total cost estimates use a blended labour rate. Concurrency is allocated before filtering.</p><p>Weekly markers use the same statistic as the table. Breaks indicate missing weeks. Open items are excluded from outcome measures. Compare coverage and work mix before inferring causes.</p><p>CSV exports aggregate rows in the current table. HTML retains all embedded evidence even after filtering. Keep it within its authorised audience.</p><h3>Definitions</h3>'+M.map(m=>'<p><b>'+m[1]+' · '+m[3]+'</b><br>'+m[6]+'</p>').join(''));
+$('guide').onclick=()=>modal('Reading guide','<p>One independently validated outcome counts once across contributors and commits. Compare similar work by type, complexity, team and initial tier. Dates refer to acceptance. The same follow-up window of '+data.window+' days applies to both cohorts.</p><p>Open the delivery and human decisions comparison above the measures for elapsed stages and decision counts. The main table and CSV give per-item means for decisions. Each tile shows the current result against baseline. Change is relative to baseline, or absolute when baseline is zero. Rates use percentage point differences (pp). Mint and peach indicate direction only. A smaller review burden can conceal missed risks.</p><p>Known observations form each denominator. † marks fewer than '+data.minimum+' measured items. Unknown values never count as zero. Direct & derived excludes estimates and self-reports. Total cost estimates use a blended labour rate. Concurrency is allocated before filtering.</p><p>Weekly markers use the same statistic as the table. Breaks indicate missing weeks. Open items are excluded from outcome measures. Compare coverage and work mix before inferring causes.</p><p>CSV exports aggregate rows in the current table. HTML retains all embedded evidence even after filtering. Keep it within its authorised audience.</p><h3>Definitions</h3>'+M.map(m=>'<p><b>'+m[1]+' · '+m[3]+'</b><br>'+m[6]+'</p>').join(''));
 $('close').onclick=()=>$('dialog').close();
 $('filters').onchange=()=>{page=0;render()};
 $('metric').onchange=()=>choose($('metric').value);

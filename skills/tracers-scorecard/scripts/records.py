@@ -8,7 +8,15 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0'
+VERSION = '1.1.0'
+VERSIONS = ('1.0.0', VERSION)
+DECISIONS = {
+    'approved':'Approved as proposed',
+    'clarified':'Approved after clarification',
+    'technical':'Technical direction changed',
+    'product':'Product assumption corrected',
+    'defect':'Defect caught by a human'
+}
 BASES = ['observed', 'calculated', 'estimated', 'self-reported', 'unavailable']
 STAGES = ['planning', 'implementation', 'review', 'correction']
 KINDS = ['productive', 'oversight', 'avoidable', 'corrective']
@@ -30,6 +38,7 @@ def arr(field):
     return {'type':'array','items':field,'uniqueItems':True}
 
 INTERVAL = obj({'stage':enum(*STAGES),'start':STAMP,'end':STAMP})
+DECISION = obj({'slot':SLUG,'outcome':enum(*DECISIONS),'unnecessary':FLAG},['unnecessary'])
 DATA = {
     'start':obj({'team':SLUG,'cohort':enum('baseline','current'),'process':SLUG,
                  'process_version':SLUG,'type':enum('feature','defect','maintenance','incident'),
@@ -43,21 +52,23 @@ DATA = {
                        ['active','interventions','ai_cents','infrastructure_cents']),
     'validated':obj({'complete':FLAG,'waiting_minutes':COUNT},['waiting_minutes']),
     'followup':obj({'defects':COUNT,'failed':FLAG,'rework_minutes':COUNT,'debt_minutes':COUNT,
-                    'remediation_cents':COUNT,'incident_cents':COUNT},
-                   ['defects','failed','rework_minutes','debt_minutes','remediation_cents','incident_cents']),
+                    'remediation_cents':COUNT,'incident_cents':COUNT,
+                    'stability':enum('clear','restored','open'),'last_verified':STAMP},
+                   ['defects','failed','rework_minutes','debt_minutes','remediation_cents','incident_cents','stability','last_verified']),
     'evaluation':obj({'first_ready':STAMP,'agent_review_seconds':COUNT,'findings':COUNT,
-                     'passed':COUNT,'checks':COUNT},['first_ready','agent_review_seconds','findings','passed','checks']),
+                     'passed':COUNT,'checks':COUNT,'human_decisions':arr(DECISION)},
+                     ['human_decisions','first_ready','agent_review_seconds','findings','passed','checks']),
     'audit':obj({'comprehension':obj(dict.fromkeys(RUBRIC,FLAG)),
                  'routing':enum('correct','under','over','new-evidence','unassessed'),
                  'escaped_risk':FLAG,'architectural_exception':FLAG},
                 ['comprehension','routing','escaped_risk','architectural_exception'])
 }
-COMMON = {'version':enum(VERSION),'id':UID,'project':SLUG,'work':SLUG,'at':STAMP,
+COMMON = {'version':enum(*VERSIONS),'id':UID,'project':SLUG,'work':SLUG,'at':STAMP,
           'basis':enum(*BASES),'ref':SLUG,'supersedes':arr(UID)}
 SCHEMAS = {k:obj({**COMMON,'kind':enum(k),'data':v},['supersedes']) for k,v in DATA.items()}
 SCHEMA = {'$schema':'https://json-schema.org/draft/2020-12/schema',
           'title':'TRACERS Scorecard '+VERSION,'oneOf':list(SCHEMAS.values())}
-CONFIG = obj({'version':enum(VERSION),'mode':enum('personal','shared','external'),
+CONFIG = obj({'version':enum(*VERSIONS),'mode':enum('personal','shared','external'),
               'currency':{'type':'string','pattern':'^[A-Z]{3}$'},
               'window_days':{'type':'integer','minimum':1,'maximum':365},
               'blended_hourly_cents':COUNT,'min_sample':{'type':'integer','minimum':1,'maximum':10000},
@@ -115,8 +126,18 @@ def validate(r):
     if not isinstance(r,dict) or not isinstance(r.get('kind'),str) or r['kind'] not in SCHEMAS:
         raise ValueError('Unknown record kind')
     check(r,SCHEMAS[r['kind']])
+    if r['kind']=='followup':
+        d=r['data']
+        state=d.get('stability')
+        if ('last_verified' in d)!=(state=='restored'):
+            raise ValueError('Only restored outcomes require a last verified repair time')
+        if state=='clear' and any(d.get(k) for k in ('defects','failed','rework_minutes')):
+            raise ValueError('Clear stability conflicts with corrective work or failures')
     if r['kind']=='evaluation':
         d=r['data']
+        decisions=d.get('human_decisions',[])
+        if len({entry['slot'] for entry in decisions})!=len(decisions):
+            raise ValueError('Use one result per human decision slot')
         if ('checks' in d)!=('passed' in d) or ('checks' in d and not 0<=d['passed']<=d['checks']) or d.get('checks')==0:
             raise ValueError('Supply a positive check count and a valid number passed')
         if d.get('first_ready',r['at'])>r['at']:
@@ -172,7 +193,10 @@ def reconcile(records):
 
 # ID, display name, unit, statistic, direction (+1 larger is better), scope, definition.
 METRICS = [
- ('lead','Delivery time','h','median',-1,'Delivery','Hours from acceptance to validation in the target environment.'),
+ ('lead','Time to verified delivery','h','median',-1,'Delivery','Hours from acceptance to validation in the target environment.'),
+ ('stable_time','Time to stable outcome','h','median',-1,'Delivery','Acceptance to validation or final verified repair holding through follow-up. Check unresolved work alongside this median.'),
+ ('unstable','Unresolved at window close','%','rate',-1,'Delivery','Share of assessed outcomes still affected by an unresolved issue at the follow-up cutoff.'),
+ ('full_effort','Effort including rework','h','mean',-1,'Delivery','Active human hours through validation plus attributable rework through the window, including unresolved outcomes.'),
  ('effort','Human effort','h','mean',-1,'Attention','Active person-hours per outcome, with concurrent work apportioned.'),
  ('review','Active review','min','mean',-1,'Attention','Human review minutes per outcome. Excludes time waiting.'),
  ('defects','Escaped defects','%','rate',-1,'Quality','Share with one or more confirmed defects during follow-up.'),
@@ -195,13 +219,18 @@ METRICS = [
  ('corrective','Corrective input','/item','mean',-1,'Autonomy','Redirects after a misunderstanding or unsuitable approach.'),
  ('autonomous','No avoidable intervention','%','rate',1,'Autonomy','Share with no avoidable interruption. Required reviews still apply.'),
  ('ai_cost','AI spend','money','mean',0,'Economics','Recorded inference and tooling spend per outcome.'),
- ('over','Unnecessary escalations','%','rate',-1,'Routing','Share of assessed routes that were too high given what was known.'),
+ ('over','Over-classified changes','%','rate',-1,'Routing','Share of assessed routes that were too high given what was known.'),
  ('under','Under-classification','%','rate',-1,'Routing','Share of assessed routes that were too low.'),
  ('ready','Time to first candidate','min','median',-1,'Verification','Elapsed minutes from acceptance to the first candidate ready for review.'),
  ('agent_review','Agent review time','min','mean',0,'Verification','Independent agent review minutes across rounds. Excludes queues and human review.'),
  ('findings','Review findings','/item','mean',0,'Verification','Distinct confirmed issues found by independent review before validation.'),
  ('first_pass','First-pass acceptance','%','rate',1,'Verification','Share of outcomes passing all agreed independent checks on the first candidate.'),
  ('checks_passed','First-pass checks','%','mean',1,'Verification','Mean share of independent checks passed on the first candidate, weighting each outcome equally.'),
+ ('decisions','Human decisions','/item','mean',0,'Human decisions','Completed human decisions per validated item with a complete record. Each reviewer decision counts once.'),
+ *[('decision_'+key,label,'/item','mean',0,'Human decisions',
+    'Mean decisions per measured item. '+label+'. Unchanged approval can still provide valuable oversight.')
+   for key,label in DECISIONS.items()],
+ ('unnecessary','Unnecessary human referrals','/item','mean',-1,'Human decisions','Independently assessed avoidable referrals per item. Overlaps the primary outcomes. Only fully assessed items with decisions count.'),
  ('discovery','New evidence','%','rate',0,'Routing','Legitimate reassessments following new evidence.'),
 ]
 def allocate(groups):
@@ -296,6 +325,20 @@ def build(records,cfg):
                 gaps.append('Contribution coverage unconfirmed')
             if obs:
                 od=obs['data']
+                if 'effort' in v and 'rework_minutes' in od:
+                    put('full_effort',v['effort']+od['rework_minutes']/60,final,obs,*parts)
+                state=od.get('stability')
+                if state:
+                    put('unstable',state=='open',final,obs)
+                    if state=='open':
+                        gaps.append('Unresolved at follow-up cutoff')
+                    else:
+                        verified=moment(od.get('last_verified',end))
+                        if state=='restored' and not moment(end)<verified<=moment(end)+timedelta(days=cfg['window_days']):
+                            raise ValueError('Last verified repair must fall within follow-up')
+                        put('stable_time',(verified-moment(begin)).total_seconds()/3600,start,final,obs)
+                else:
+                    gaps.append('Stability unassessed')
                 for k,f in [('rework','rework_minutes'),('debt','debt_minutes'),('failure','failed')]:
                     if f in od:
                         put(k,od[f],obs)
@@ -311,6 +354,13 @@ def build(records,cfg):
                 gaps.append('Follow-up due '+due)
             if evaluation:
                 ed=evaluation['data']
+                if 'human_decisions' in ed:
+                    decisions=ed['human_decisions']
+                    put('decisions',len(decisions),evaluation)
+                    for outcome in DECISIONS:
+                        put('decision_'+outcome,sum(d['outcome']==outcome for d in decisions),evaluation)
+                    if decisions and all('unnecessary' in d for d in decisions):
+                        put('unnecessary',sum(d['unnecessary'] for d in decisions),evaluation)
                 if 'first_ready' in ed:
                     if not begin<=ed['first_ready']<=end:
                         raise ValueError('First candidate outside delivery interval')

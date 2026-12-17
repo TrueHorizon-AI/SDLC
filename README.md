@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.16) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.17) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Try it on one change
 
@@ -20,9 +20,9 @@ A local fix becomes a design decision when the server sends one page at a time.
 
 - **Target** — Find the goal, repository rules and relevant backlog discussions.
 - **Risk** — Scale planning and review to each change and the combined impact of related work.
-- **Architect** — Reuse existing rules. Flag duplication and tight coupling before they spread.
+- **Architect** — Reuse existing rules. Protect drafts and user intent through retries, delays and competing edits.
 - **Craft** — Stage one change at a time when authorised. Reassess stalled fixes and escalate scope changes.
-- **Evaluate** — Run checks, seek required independent review and explain the decision behind the diff.
+- **Evaluate** — Run checks and challenge likely failures. Block on critical or material findings. Resolve or explicitly account for every finding.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
 
@@ -35,13 +35,17 @@ A local fix becomes a design decision when the server sends one page at a time.
 | T2 · Material | Change a public API | Independent agent review and live approval from the named owner before each commit |
 | T3 · Critical | Change tenant isolation | The technical owner approves the design first. Two qualified humans approve each commit, one outside the authoring context. |
 
+At a live checkpoint the agent explains the user impact, recommends a direction and asks one specific question. Evidence follows. A clarification keeps the change paused.
+
+> **T2 · Manual review required · Paused · A7.** Customers can still see their orders during a catalog timeout. I recommend omitting the optional label until the catalog recovers. Maya, do you approve that fallback for A7?
+
 Review **Staged Changes** or the exact patch before commit. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
 Enforcement depends on your harness and CI.
 
 ## Measure the impact
 
-The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.0.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Did review get faster while defects, rework and missed risks stayed under control?
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.1.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. See which reviews clarified a decision, changed direction or caught a defect. Compare time to first candidate, verified delivery and stable operation alongside rework and unresolved issues.
 
 - **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
 - **Use** — Copy the entire [scorecard folder](./skills/tracers-scorecard/) into your harness. With Python 3.9+ and no extra packages, ask the agent to start a private or shared scorecard. You can also choose an approved external folder, pause or opt out.
@@ -51,6 +55,10 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.0.0) w
 ## Engineering principles
 
 - **Minimise the scope of human review while maximising its effectiveness.**
+
+- **Apply the minimum sufficient process to achieve the required level of confidence.** Reuse valid evidence and spend additional effort where uncertainty remains.
+
+- **Preserve user intent across delays, failures, retries and competing operations.** Protect work in progress and make the result of each action clear.
 
 - **Automate what can be objectively verified.** Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.
 
