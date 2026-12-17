@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.17
+# TRACERS coding loop v1.0.19
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -50,6 +50,8 @@ Use the active conversation or an authorised review channel provided by the codi
 **Agree on updates.** Reading a ticket grants no write permission. If a ticket is linked, updates are possible and permission is unclear, ask once without blocking other work. “May I keep the description, checklist and progress comments on this ticket up to date?” Once authorised, maintain it within scope without repeated requests. Respect refusals. Use only authorised records for updates. Raise missing information only when it affects a decision or required control.
 
 **Scale discovery to risk.** Start with applicable instructions and the affected content at T0. At T1, add local conventions, contracts and tests. At T2, trace consumers, architecture, business rules and prior decisions. At T3, include trust boundaries, threats, deployment and recovery. Consult relevant shared specifications, commit history and pull request discussions as needed. Stop when you have enough evidence to act safely.
+
+**Recover prior decisions.** When changing existing behaviour, investigating a regression or resuming work, check relevant commit bodies if the current code, ticket or tests leave a consequential decision unclear. Start with `git log -n 5 --format=full -- <path>`, then inspect the relevant change with `git show <commit> -- <path>`. Follow renames, linked decisions and later reversals as needed. Compare the rationale with current requirements and tests. Cite the commit and the constraint it explains when it affects the plan. If history is unavailable, flag any unresolved decision. Skip unrelated history.
 
 **Resume safely.** On resuming work, compare the latest record with the current branch, base, staged and unstaged changes, tests and decisions. Verify that design decisions still cover the scope and risks. Check implementation approvals against the exact base and revision. Recheck missing or stale evidence and renew affected approvals before proceeding.
 
@@ -154,6 +156,8 @@ For mixed tiers, show the dependency boundary, evidence for independence and the
 
 > **Example · T2 commit body without a ticket.** Preserve issued invoice totals. Recalculating with today’s discount rules would change historical records. Regression tests cover both issued and new invoices.
 
+**Check what survives.** Before committing, read the proposed message as a future maintainer. Preserve the reason a constraint matters, the trade-off and the check that protects it, or link the durable record that does. After committing, read `git show -s --format=%B <commit>` to check the saved message, tier and references. Flag omissions without rewriting shared history.
+
 **Tier labels.** Prefix each commit subject with its effective tier, for example `[T1] Add invoice sorting`. If the repository requires another format, preserve it and record the tier in an allowed trailer such as `TRACERS-Tier: T1` or in the linked change record.
 
 **Example sequence if dependencies permit**
@@ -170,6 +174,17 @@ For mixed tiers, show the dependency boundary, evidence for independence and the
 The three display changes are independently reversible. Send one T0 summary and one T1 summary covering three distinct commits. Stage only the calculation change with its tests and documentation for the T2 owner. After approval and commit, stage the permissions change for both T3 reviewers.
 
 **Example · Invoice approval.** A read-only invoice badge can be T1 if it uses an existing status, has focused tests and can be reverted independently. Changing shared rules for routing approval requests is T2. Changing who may approve an invoice is T3. If the badge also grants approval, review that logic and its integration at T3. Recommend keeping the authority check in a separately tested service and letting the badge display the result.
+
+### Verify compliance against the candidate
+
+**Make the plan checkable.** When the harness enables the [Git compliance checker](references/compliance.md), reuse the ticket or change record to supply one ordered entry per intended commit. Include the change IDs, effective tier, reason, review batch, mandatory override and direct prerequisites. Run the plan check before implementation and after changes. Fix omissions, mixed batches and ordering errors. Keep the initial decision for any authorised audit. A structural pass still needs judgement about actual risk, combined effects and scope.
+
+**Bind evidence to the diff.** Before requesting a decision, have the trusted runner verify the planned scope, actual base and staged tree in a clean snapshot. Link its passing receipt and independent verdict to the same candidate. Run the gate again before committing and compare the resulting commit with the verified revision. A changed plan, policy, base or tree invalidates the match. Stop on missing evidence, failed checks or stale decisions. Never issue your own independent verdict, invent approvals or treat a tool result as permission.
+
+**Without Python or the checker.** The coding loop runs without Python. Only when the checker is enabled, check once for the bundled script and an approved Python 3.9+ interpreter. If either is unavailable, use the configured trusted runner where available. Never install tooling automatically or keep retrying.
+
+- **Optional automation.** Continue with native Git and the project’s existing tools. Check item coverage, tier, dependencies, batch and overrides against the actual diff. Inspect `git diff --cached`, record the base and tree as in section 3, run the required tests against that revision and match independent verdicts and decisions to it. Recheck before committing. Compare the resulting parent, tree and message using `git show -s --format='%P %T%n%B' <commit>`. Report manual verification once with any gaps. Never issue a checker receipt or claim an automated pass.
+- **Required automation or missing evidence.** If a mandatory gate cannot run, identify the blocked action and continue only unaffected work. Preserve all tier, review and approval requirements. A failed check, stale evidence or a missing required test cannot be waived by switching to manual mode.
 
 ### Verification and review by tier
 
@@ -408,6 +423,7 @@ Apply the standalone **tracers-scorecard** skill only when requested or enabled 
 
 - At Target, reuse the agreed work ID, cohort, initial tier and outcome boundary. When measurement is requested without a preference, offer private, repository, approved external or disabled storage once. Obtain permission before recording.
 - During Craft and Evaluate, use existing evidence for contributions, active review, waiting, human decisions and costs. Keep scorecard files outside the staged candidate. Never infer attention from elapsed time or understanding from approval.
+- If scorecard automation is unavailable, provide a clearly labelled manual summary from authorised evidence only. Leave unknowns unscored. Do not claim automated collection or persistence.
 - During Steward, count the outcome once on target validation, then add sampled findings and follow-up evidence when available. Regenerate the report from the combined records. State coverage and trade-offs. Keep unavailable values unknown. The scorecard grants no authority to share data or change policy.
 
 **What did human review contribute?.** Use existing evidence for each completed human decision. Distinguish approval as proposed, approval after clarification, a change in technical direction, a corrected product assumption and a defect caught by the human. Flag unnecessary escalation separately only when an independent assessment supports it. Approval without edits can be valuable. Never infer comprehension or count silence as approval.

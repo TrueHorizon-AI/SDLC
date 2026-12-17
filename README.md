@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.17) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.19) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Try it on one change
 
@@ -24,7 +24,7 @@ A local fix becomes a design decision when the server sends one page at a time.
 - **Craft** — Stage one change at a time when authorised. Reassess stalled fixes and escalate scope changes.
 - **Evaluate** — Run checks and challenge likely failures. Block on critical or material findings. Resolve or explicitly account for every finding.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
-- **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
+- **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat. Consult that history when intent is unclear.
 
 ## When to expect a review
 
@@ -41,7 +41,7 @@ At a live checkpoint the agent explains the user impact, recommends a direction 
 
 Review **Staged Changes** or the exact patch before commit. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
-Enforcement depends on your harness and CI.
+The optional [Git compliance checker](./skills/tracers-sdlc/references/compliance.md) validates the plan, runs checks against the staged tree and matches review evidence to the resulting commit. The coding skill works without Python. The checker needs Git and Python 3.9+. Without a local checker, use the configured runner or disclose manual checks when automation is optional. A mandatory CI or harness gate still has to pass.
 
 ## Measure the impact
 
