@@ -137,7 +137,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -300,7 +301,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -386,7 +388,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -503,7 +506,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -635,7 +639,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -680,6 +685,55 @@
           "properties": {
             "architectural_exception": {
               "type": "boolean"
+            },
+            "candidates": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "declared": {
+                    "enum": [
+                      "T0",
+                      "T1",
+                      "T2",
+                      "T3",
+                      "missing"
+                    ],
+                    "type": "string"
+                  },
+                  "grouping": {
+                    "enum": [
+                      "coherent",
+                      "mixed",
+                      "fragmented",
+                      "bundled"
+                    ],
+                    "type": "string"
+                  },
+                  "required": {
+                    "enum": [
+                      "T0",
+                      "T1",
+                      "T2",
+                      "T3"
+                    ],
+                    "type": "string"
+                  },
+                  "slot": {
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$",
+                    "type": "string"
+                  },
+                  "traceable": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "slot"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
             },
             "comprehension": {
               "additionalProperties": false,
@@ -747,7 +801,8 @@
         "version": {
           "enum": [
             "1.0.0",
-            "1.1.0"
+            "1.1.0",
+            "1.2.0"
           ],
           "type": "string"
         },
@@ -770,5 +825,5 @@
       "type": "object"
     }
   ],
-  "title": "TRACERS Scorecard 1.1.0"
+  "title": "TRACERS Scorecard 1.2.0"
 }

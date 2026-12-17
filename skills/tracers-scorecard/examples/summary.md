@@ -1,6 +1,6 @@
 # TRACERS engineering scorecard · Synthetic example
 
-Method v1.1.0 · USD · 14-day follow-up · Minimum sample 10
+Method v1.2.0 · USD · 14-day follow-up · Minimum sample 10
 
 Counts show measured / validated. Rates use measured outcomes. A dagger marks a small sample.
 Missing evidence stays unavailable. Total cost includes estimated labour. Compare similar work and inspect safety alongside speed.
@@ -27,6 +27,10 @@ Pending groups without starts: 0. Duplicate or superseded records: 0.
 | Comprehension (%) | rate | 71.43 (42/62) | 75.61 (41/61) |
 | Avoidable interruptions (/item) | mean | 0.39 (59/62) | 0.21 (58/61) |
 | Total cost (USD) | mean | 132.92 (51/62) | 108.74 (50/61) |
+| Tier recorded (%) | rate | 90.57 (53/62) | 90.38 (52/61) |
+| Effective tier correct (%) | rate | 91.67 (48/62) | 89.36 (47/61) |
+| Correct grouping (%) | rate | 86.79 (53/62) | 86.54 (52/61) |
+| Review tied to revision (%) | rate | 84.91 (53/62) | 84.62 (52/61) |
 | Misclassification (%) | rate | 7.55 (53/62) | 9.62 (52/61) |
 | Escaped risk (%) | rate | 3.77 (53/62) | 5.77 (52/61) |
 | Maintenance effort (min) | mean | 16.50 (56/62) | 19.25 (55/61) |

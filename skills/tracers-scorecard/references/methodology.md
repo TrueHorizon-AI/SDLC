@@ -1,4 +1,4 @@
-# Engineering scorecard methodology v1.1.0
+# Engineering scorecard methodology v1.2.0
 
 ## Frame the comparison before collecting
 
@@ -78,9 +78,24 @@ Example with a 14-day window and acceptance at 08:00 UTC. Ready at 09:00, verifi
 - Have an independent reviewer reconstruct what was knowable at routing. Classify the initial decision as correct, under, over, changed because of genuinely new evidence, or unassessed. Under and over together form misclassification. New evidence counts separately in the assessed denominator. Exclude unassessed and unclassified routing. Measure escaped material risk independently from defects, including missed risks discovered before harm. Investigate low-tier misses alongside excessive escalation and time saved.
 - Revisit the hypothesis with the team. Identify one evidence-backed adjustment, an owner, a guardrail and a date or sample for reassessment. Repeat under a new process version. Track benefits alongside new failures and engineering debt. The scorecard observes enforcement by other systems and never grants an exception.
 
+### Audit commits and review requests
+
+Use an independent assessment of a fixed sample, including low tiers. Review the work item, policy, related changes, actual diff, tests and rollback boundary before looking at the author's label. Compare the original decision with what was knowable then using `routing`. Separately assess the effective tier and grouping on the candidate actually presented. A justified change in tier need not imply an initial error. State whether the audit covers first requests, accepted patches or commits. Use the same point in both cohorts. Keep repeated revisions together and document corrections.
+
+Include the complete candidate inventory in `audit.candidates` for a sampled outcome. One stable `slot` represents one intended commit or equivalent patch, including any rechecks. Compare the request and commit in the same slot. For a shared summary inspect each constituent and its neighbours. Use the audit reference to link the source evidence and rationale. Omit the list if the inventory is incomplete. Omit unknown fields. If a whole candidate has no evidence, omit the inventory rather than dropping that candidate.
+
+- **Tier recorded** — Set `declared` to the explicit effective tier T0–T3. Use `missing` only when the available record demonstrably omits a required label. Leave it out if the record is inaccessible or no tier scheme applies.
+- **Effective tier correct** — Set `required` independently from the applicable rules and actual combined effect. Compare all declared and required values. A missing label lowers recording coverage and precludes an accuracy assessment. Always show the two measures together.
+- **Correct grouping** — Set `grouping` to `coherent` for one independently verifiable purpose with its tests and necessary documentation. A shared T0 or T1 summary may combine related commits of the same tier with the same review requirements if identities remain clear. Keep inseparable work at its highest applicable tier. Mark `mixed` for unrelated or independently reversible scopes or mixed-tier summaries, `fragmented` for splitting that conceals cumulative risk, or `bundled` for a combined decision on multiple T2, T3 or mandatory-override candidates. Use the most consequential reason and link other findings. Apply the team's equivalent policy when available.
+- **Review tied to revision** — Set `traceable` to true only when the review or summary identifies the actual commit or exact base and patch verified. Check for changed scope or stale review after edits. An immutable equivalent is sufficient. Use false for a confirmed mismatch or absent link in a complete record. A link establishes identity only. It cannot establish owner approval or comprehension.
+
+Each rate counts validated outcomes that pass on every candidate divided by validated outcomes with complete evidence for that measure. One mixed patch fails grouping for its outcome. Splitting it into ten cannot add nine successes. Missing evidence excludes that outcome from the affected denominator. Report coverage alongside every rate. The scorecard calculates from audit evidence. It does not infer intent from filenames or commit subjects.
+
+For example, a new summary API and an independently reversible save notification can carry a defensible overall T2 label yet fail grouping. One audit entry might be `{"slot":"patch1","declared":"T2","required":"T2","grouping":"mixed","traceable":true}`.
+
 ## Storage and reconciliation
 
-The v1.1.0 reader accepts original v1.0.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.1.0 events in a shared store. Do not rewrite historical inputs.
+The v1.2.0 reader accepts v1.0.0 and v1.1.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.2.0 events in a shared store. Do not rewrite historical inputs.
 
 Each event occupies `records/YYYY/MM/<uuid>.json`. A project and work pair has one start, validation, evaluation, follow-up and audit slot plus any number of unique contribution slots. Coordinate the outcome owner and stable slot names before branching. Use random IDs for new evidence. Keep the same UUID on replay. Commit only approved configuration and individual event files. Each branch can add records independently. Merge normally and regenerate locally from the union.
 

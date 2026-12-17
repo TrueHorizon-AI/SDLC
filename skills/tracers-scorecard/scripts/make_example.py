@@ -70,6 +70,10 @@ def generate():
                 under = tier<=1 and j%(19-14*c)==0
                 route = 'under' if under else ('over' if tier>1 and j%17==1 else 'new-evidence' if j%13==3 else 'correct')
                 audit = dict(routing=route,escaped_risk=under and j%2==0,architectural_exception=j%14==2)
+                actual = 'T'+str(tier)
+                expected = 'T'+str(tier+1 if under else tier-1 if route=='over' else tier)
+                audit['candidates']=[dict(slot='patch1',declared='missing' if j%11==4 else actual,
+                    required=expected,grouping='mixed' if j%9==2 else 'coherent',traceable=j%7!=1)]
                 if j%4!=0:
                     audit['comprehension'] = dict(explain=j%19!=0,maintain=True,recover=j%(5+3*c)!=1)
                 add('audit',end+timedelta(days=3),audit)

@@ -8,8 +8,8 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.1.0'
-VERSIONS = ('1.0.0', VERSION)
+VERSION = '1.2.0'
+VERSIONS = ('1.0.0', '1.1.0', VERSION)
 DECISIONS = {
     'approved':'Approved as proposed',
     'clarified':'Approved after clarification',
@@ -39,6 +39,10 @@ def arr(field):
 
 INTERVAL = obj({'stage':enum(*STAGES),'start':STAMP,'end':STAMP})
 DECISION = obj({'slot':SLUG,'outcome':enum(*DECISIONS),'unnecessary':FLAG},['unnecessary'])
+TIERS = ('T0','T1','T2','T3')
+CANDIDATE = obj({'slot':SLUG,'declared':enum(*TIERS,'missing'),'required':enum(*TIERS),
+                 'grouping':enum('coherent','mixed','fragmented','bundled'),
+                 'traceable':FLAG},['declared','required','grouping','traceable'])
 DATA = {
     'start':obj({'team':SLUG,'cohort':enum('baseline','current'),'process':SLUG,
                  'process_version':SLUG,'type':enum('feature','defect','maintenance','incident'),
@@ -58,10 +62,11 @@ DATA = {
     'evaluation':obj({'first_ready':STAMP,'agent_review_seconds':COUNT,'findings':COUNT,
                      'passed':COUNT,'checks':COUNT,'human_decisions':arr(DECISION)},
                      ['human_decisions','first_ready','agent_review_seconds','findings','passed','checks']),
-    'audit':obj({'comprehension':obj(dict.fromkeys(RUBRIC,FLAG)),
+    'audit':obj({'candidates':dict(arr(CANDIDATE),minItems=1),
+                 'comprehension':obj(dict.fromkeys(RUBRIC,FLAG)),
                  'routing':enum('correct','under','over','new-evidence','unassessed'),
                  'escaped_risk':FLAG,'architectural_exception':FLAG},
-                ['comprehension','routing','escaped_risk','architectural_exception'])
+                ['candidates','comprehension','routing','escaped_risk','architectural_exception'])
 }
 COMMON = {'version':enum(*VERSIONS),'id':UID,'project':SLUG,'work':SLUG,'at':STAMP,
           'basis':enum(*BASES),'ref':SLUG,'supersedes':arr(UID)}
@@ -92,6 +97,8 @@ def check(value,schema,where='record'):
         for name,entry in value.items():
             check(entry,schema['properties'][name],where+'.'+name)
     elif typ=='array':
+        if len(value)<schema.get('minItems',0):
+            raise ValueError(f'{where} must not be empty')
         if len({canonical(e) for e in value})!=len(value):
             raise ValueError(f'{where} contains a duplicate')
         for i,entry in enumerate(value):
@@ -126,6 +133,12 @@ def validate(r):
     if not isinstance(r,dict) or not isinstance(r.get('kind'),str) or r['kind'] not in SCHEMAS:
         raise ValueError('Unknown record kind')
     check(r,SCHEMAS[r['kind']])
+    if r['kind']=='audit' and 'candidates' in r['data']:
+        units=r['data']['candidates']
+        if len({u['slot'] for u in units})!=len(units):
+            raise ValueError('Use one entry per candidate slot')
+        if any(len(u)==1 for u in units):
+            raise ValueError('Omit candidates without observations')
     if r['kind']=='followup':
         d=r['data']
         state=d.get('stability')
@@ -205,6 +218,10 @@ METRICS = [
  ('understanding','Comprehension','%','rate',1,'Understanding','Sampled handoffs passing explanation, maintenance and recovery.'),
  ('avoidable','Avoidable interruptions','/item','mean',-1,'Autonomy','Questions answerable from available evidence, per outcome.'),
  ('cost','Total cost','money','mean',-1,'Economics','Blended labour, AI, infrastructure, remediation and incident cost per outcome.'),
+ ('tier_recorded','Tier recorded','%','rate',1,'Routing','Every audited candidate has an explicit effective tier. Missing labels fail. Unknown records are excluded.'),
+ ('tier_match','Effective tier correct','%','rate',1,'Routing','All declared tiers match independent assessment of the actual changes. Requires a label and assessment for every candidate. Read with Tier recorded.'),
+ ('grouping','Correct grouping','%','rate',1,'Routing','All changes form coherent units. Separable tiers stay apart, related risk stays visible and mandatory reviews are individual.'),
+ ('traceable','Review tied to revision','%','rate',1,'Routing','Every review or summary identifies the exact patch and base or commit verified. A match does not imply approval.'),
  ('misroute','Misclassification','%','rate',-1,'Routing','Under- or over-classified at the time of the original decision.'),
  ('escaped','Escaped risk','%','rate',-1,'Routing','Audits finding a material risk missed before release.'),
  ('debt','Maintenance effort','min','mean',-1,'Maintenance','Minutes attributable to existing architecture during follow-up.'),
@@ -374,6 +391,17 @@ def build(records,cfg):
                     put('checks_passed',100*ed['passed']/ed['checks'],evaluation)
             if audit:
                 ad=audit['data']
+                units=ad.get('candidates',[])
+                if units:
+                    if all('declared' in u for u in units):
+                        present=all(u['declared']!='missing' for u in units)
+                        put('tier_recorded',present,audit)
+                        if present and all('required' in u for u in units):
+                            put('tier_match',all(u['declared']==u['required'] for u in units),audit)
+                    if all('grouping' in u for u in units):
+                        put('grouping',all(u['grouping']=='coherent' for u in units),audit)
+                    if all('traceable' in u for u in units):
+                        put('traceable',all(u['traceable'] for u in units),audit)
                 if 'comprehension' in ad:
                     put('understanding',all(ad['comprehension'].values()),audit)
                 if 'escaped_risk' in ad:
@@ -391,7 +419,8 @@ def build(records,cfg):
             gaps.append('Awaiting target validation')
         timeline=[{k:r[k] for k in ('at','kind','basis','ref')} for r in sorted(rows,key=lambda r:r['at'])]
         items.append(dict(start['data'],project=project,work=work,begin=begin,end=end,
-                          n=len(parts),v=v,b=b,gaps=gaps,timeline=timeline))
+                          n=len(parts),v=v,b=b,gaps=gaps,timeline=timeline,
+                          candidates=audit['data'].get('candidates',[]) if audit else []))
     expected=cfg.get('expected')
     if expected and any(sum(i['cohort']==k for i in items)>expected[k] for k in expected):
         raise ValueError('Recorded starts exceed the declared eligible population. Reconcile the denominator.')

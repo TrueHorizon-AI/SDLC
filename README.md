@@ -45,7 +45,7 @@ Enforcement depends on your harness and CI.
 
 ## Measure the impact
 
-The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.1.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. See which reviews clarified a decision, changed direction or caught a defect. Compare time to first candidate, verified delivery and stable operation alongside rework and unresolved issues.
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Check whether each patch had the right tier, belonged in its review batch and matched the reviewed revision. See which reviews clarified a decision, changed direction or caught a defect. Compare time to first candidate, verified delivery and stable operation alongside rework and unresolved issues.
 
 - **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
 - **Use** — Copy the entire [scorecard folder](./skills/tracers-scorecard/) into your harness. With Python 3.9+ and no extra packages, ask the agent to start a private or shared scorecard. You can also choose an approved external folder, pause or opt out.

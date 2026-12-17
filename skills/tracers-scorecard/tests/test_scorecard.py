@@ -36,6 +36,29 @@ class Measures(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Conflicting content'):
             build(ONE+[dict(a,id=OBS['id'])],CFG)
 
+    def test_candidate_audit(self):
+        def score(*units):
+            event=clone(AUDIT,data={'candidates':list(units)})
+            return build([START,FINAL,event],CFG)['items'][0]['v']
+        first=dict(slot='a',declared='T2',required='T2',grouping='coherent',traceable=True)
+        second=dict(first,slot='b')
+        good=score(first,second)
+        for k in ['tier_recorded','tier_match','grouping','traceable']:
+            self.assertEqual(good[k],1)
+        for reason in ['mixed','bundled','fragmented']:
+            bad=score(first,dict(second,declared='T1',grouping=reason,traceable=False))
+            self.assertEqual([bad[k] for k in ['tier_recorded','tier_match','grouping','traceable']],[1,0,0,0])
+        missing=score(first,dict(second,declared='missing'))
+        self.assertNotIn('tier_match',missing)
+        self.assertEqual(missing['tier_recorded'],0)
+        partial=score(first,dict(slot='b',required='T2'))
+        for k in ['tier_match','tier_recorded','traceable','grouping']:
+            self.assertNotIn(k,partial)
+            self.assertNotIn(k,build([dict(START,version='1.1.0'),FINAL],CFG)['items'][0]['v'])
+        for units in [[],[first,dict(first,declared='T3')],[{'slot':'a'}],[dict(first,required='T4')]]:
+            with self.assertRaises(ValueError):
+                score(*units)
+
     def test_overlap(self):
         shared = [clone(r,work='copy') for r in ONE]
         src = build(ONE,CFG)['items'][0]
