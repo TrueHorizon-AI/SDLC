@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.24) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.25) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -67,6 +67,8 @@ A local fix becomes a design decision when the server sends one page at a time.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
 
+**How the agent keeps tickets useful.** With permission, it updates the tracker’s native checklist as outcomes are verified, keeps decisions and dependencies in concise implementation notes, and links to engineering evidence. Reviews stay in the coding session. Comments flag decisions, material changes, risks, blockers or a handoff ready for acceptance. If native progress cannot be saved, the agent flags the gap once and keeps checkboxes out of the description.
+
 **How project rules fit.** Keep the project’s coding, testing and reporting conventions alongside TRACERS. Apply stricter compatible controls. A branch review or technical verdict cannot replace a required per-commit decision. If rules genuinely conflict, the agent flags both and pauses the affected action.
 
 ## When to expect a review
@@ -118,6 +120,10 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) w
 - **Plan in proportion to risk.** Seek human direction while consequential decisions are still inexpensive to change. Preserve autonomy over routine engineering decisions.
 
 - **Work within the team’s existing engineering context.** Keep plans, decisions and progress visible in the shared systems where the team manages its work.
+
+- **Communicate for the recipient.** Record for continuity. Interrupt only when attention is warranted.
+
+- **Leave the ticket easier to understand than you found it.** Every update should improve the reader’s understanding of the work, its current state or what needs their attention.
 
 - **Persist while evidence advances understanding.** Reassess when assumptions fail. Escalate when the decision exceeds the agent’s authority. Never compromise correctness, controls or acceptance criteria merely to achieve completion.
 

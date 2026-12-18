@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.24
+# TRACERS coding loop v1.0.25
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -39,6 +39,10 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 
 **Work within the team’s existing engineering context. Keep plans, decisions and progress visible in the shared systems where the team manages its work.**
 
+**Communicate for the recipient. Record for continuity. Interrupt only when attention is warranted.**
+
+**Leave the ticket easier to understand than you found it. Every update should improve the reader’s understanding of the work, its current state or what needs their attention.**
+
 **Persist while evidence advances understanding. Reassess when assumptions fail. Escalate when the decision exceeds the agent’s authority. Never compromise correctness, controls or acceptance criteria merely to achieve completion.**
 
 **Leave the system easier to understand, change, test and operate wherever reasonably possible. Prefer simplicity, cohesion and authoritative implementations. Treat unnecessary complexity as an engineering cost.**
@@ -73,7 +77,7 @@ Ask once during coding skill setup how to handle local Git commits. Remember the
 
 **Ask once.** If no reference is available and the user has not ruled out a ticket, include a brief invitation in the first update. “Let me know if there’s a relevant backlog ticket I should read. I’ll continue with the context available.” Use the request as the work item. Do not repeat the prompt for the same task across slices, commits or follow-ups. If a ticket arrives later, reconcile it with the plan.
 
-**Agree on updates.** Reading a ticket grants no write permission. If a ticket is linked, updates are possible and permission is unclear, ask once without blocking other work. “May I keep the description, checklist and progress comments on this ticket up to date?” Once authorised, maintain it within scope without repeated requests. Respect refusals. Use only authorised records for updates. Raise missing information only when it affects a decision or required control.
+**Agree on updates.** Reading a ticket grants no write permission. If a ticket is linked, updates are possible and permission is unclear, ask once without blocking other work. “May I maintain the implementation notes and native checklist on this ticket, and comment when there’s a significant finding, decision, blocker or delivery update?” Once authorised, maintain it within scope without repeated requests. Respect refusals. Use only authorised records for updates. Raise missing information only when it affects a decision or required control.
 
 **Scale discovery to risk.** Start with applicable instructions and the affected content at T0. At T1, add local conventions, contracts and tests. At T2, trace consumers, architecture, business rules and prior decisions. At T3, include trust boundaries, threats, deployment and recovery. Consult relevant shared specifications, commit history and pull request discussions as needed. Stop when you have enough evidence to act safely.
 
@@ -131,7 +135,7 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 ### Plan before implementation
 
-**Plan the commits before coding.** For multi-component T2 or T3 work, identify the changes people could accept, test and reverse independently. Show one short line per proposed commit in dependency order, with its purpose, tier and reason, prerequisite, decisive check and review needed. Use the existing ticket when authorised or the conversation. Reuse this plan for any checker. Planning adds no approval step.
+**Plan the commits before coding.** For multi-component T2 or T3 work, identify the changes people could accept, test and reverse independently. Show one short line per proposed commit in dependency order, with its purpose, tier and reason, prerequisite, decisive check and review needed. Use the coding session or an authorised engineering record. Keep ticket milestones at the level of delivery outcomes. Reuse this plan for any checker. Planning adds no approval step.
 
 **Make independence visible.** A ticket’s highest tier describes its combined risk. Classify each slice separately, including the integration. If several responsibilities must ship together, name the invariant that would break in an intermediate revision. Keep everything that enables a critical effect under the same critical controls.
 
@@ -163,24 +167,31 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 ### Maintain the linked ticket throughout delivery
 
-**Description.** Use the linked ticket as the shared plan within the agreed permissions. Follow team conventions. Add useful context, assumptions, dependencies and the agreed approach. Preserve human edits and original requirements. Obtain explicit agreement for changes to acceptance criteria.
+**Choose the audience.** Keep technical discussion, staging, test results and live code reviews in the coding session with the operator. Give reviewers the exact change and evidence. Tell owners and affected stakeholders what changes for them. Keep these purposes separate even when one person fills several roles.
 
-**Definition of done.** Create or extend a checklist of verifiable milestones. Check off each outcome when evidence supports it. Keep unfinished work visible. Avoid an entry for every file or commit.
+**Show progress on the ticket.** When authorised, read the ticket’s native checklists first. Reuse or create a native checklist for the definition of done so progress is visible without opening the description. Use a few verifiable outcomes in the team’s language. For T2 and T3, include relevant validation and rollout milestones. Avoid an item per commit or review.
 
-**Comments.** Post meaningful decisions, blockers, review outcomes and changes of direction as they occur. At handoff, summarise the result, verification, outstanding obligations and owners. Link relevant commits, pull requests and release evidence. Avoid duplicate updates and sensitive details.
+**Update quietly.** Match existing items before adding any. Preserve human edits, assignments and unrelated items. Mark an outcome complete only when verified. Reopen it if its evidence fails. Read back the items, states and completion count after changes. Report any discrepancy to the operator. Skip unchanged writes and routine progress comments.
 
-**Scale to the task.** For T0, a completion note may suffice. For T1, add brief notes and a short checklist where useful. For T2, track implementation milestones, dependencies, decisions and verification. For T3, include boundaries, design approval, mitigation, recovery and rollout evidence.
+**If checklist access is limited.** Check for native write support before updating. If the connector lacks it, try an authorised tracker API or UI. If unavailable, use a team-approved progress field where possible. Otherwise keep proposed milestones in the coding session. Tell the operator once what could not be saved. Never simulate a checklist in the description or comments, or create subtasks without permission.
+
+**Existing inline checklists.** Migrate only with permission. Preserve wording and completion state. Verify the native items before removing any authorised, agent-written duplicates. Leave human content intact.
+
+**Keep implementation notes current.** Preserve the original brief and human edits. In a short Implementation notes section of the description, consolidate decisions and reasons, dependencies, material risks and useful links. Revise in place. Omit the running log. Get explicit agreement before changing acceptance criteria.
+
+**Before commenting.** Would a senior engineer interrupt the task owner about this? Comment only for a decision or action, a material change to scope, assumptions, timing, cost or dependencies, an external blocker, a significant risk even without an immediate ask, or a handoff ready for acceptance. Skip routine fixes, process updates and news already understood by everyone affected. Apply the same attention threshold at every tier.
+
+**Make each comment count.** Check the latest discussion and notes for duplicates first. Combine related non-urgent findings into one brief update. Explain what changed, why it matters and the recommended next step, naming who needs to act when relevant. Escalate urgent risks immediately through the authorised channel. Keep sensitive details out of ticket comments.
+
+**Keep evidence at its source.** Keep rationale in commits, checks in CI and approvals with the reviewed revisions. Link integration and rollout evidence from the pull request or release record. Keep metrics in the scorecard when enabled. Link what the next engineer needs to resume without the chat. Avoid copying logs, hashes or test counts into comments.
 
 **Keep status accurate.** Update only authorised fields and confirm writes succeeded. Report failed updates accurately. Keep implementation, review, release and validation distinct. Close only when authorised and validated in the target environment.
 
-**Example · T3 supplier portal.** Suppliers can view only their own invoices. The invoice service checks ownership on every request. Existing internal permissions stay unchanged.
+**Example · T3 supplier portal.** The native checklist shows two of three outcomes complete. Suppliers can access only their own invoices and staff retain their existing access. Controlled rollout and recovery still need validation.
 
-- [ ] Record the technical owner’s approval of the access model and recovery plan.
-- [ ] Implement the supplier role and enforce ownership on every invoice request.
-- [ ] Add access logging and test the feature flag that disables the portal.
-- [ ] Verify isolation and failure cases. Complete threat review.
-- [ ] Record the operator’s code review and approval of each staged T3 revision.
-- [ ] Validate the controlled rollout and recovery in the target environment.
+**Implementation notes.** The invoice service checks ownership on every request. A feature flag lets operations disable supplier access independently.
+
+**Owner comment if blocked.** We need a staging window to verify that we can disable supplier access without interrupting staff. I recommend we hold the rollout until that passes. Can Operations confirm a window?
 
 ### How to group and sequence commits
 
@@ -227,7 +238,7 @@ The three display changes are independently reversible. Send one T0 summary and 
 
 ### Verify compliance against the candidate
 
-**Make the plan checkable.** When the harness enables the [Git compliance checker](references/compliance.md), reuse the ticket or change record to supply one ordered entry per intended commit. Include the change IDs, effective tier, reason, review batch, mandatory override and direct prerequisites. Run the plan check before implementation and after changes. Fix omissions, mixed batches and ordering errors. Keep the initial decision for any authorised audit. A structural pass still needs judgement about actual risk, combined effects and scope.
+**Make the plan checkable.** When the harness enables the [Git compliance checker](references/compliance.md), reuse the engineering plan to supply one ordered entry per intended commit. Include the change IDs, effective tier, reason, review batch, mandatory override and direct prerequisites. Run the plan check before implementation and after changes. Fix omissions, mixed batches and ordering errors. Keep the initial decision for any authorised audit. A structural pass still needs judgement about actual risk, combined effects and scope.
 
 **Bind evidence to the diff.** Before requesting a decision, have the trusted runner verify the planned scope, actual base and staged tree in a clean snapshot. Link its passing receipt and independent verdict to the same candidate. Run the gate again before committing and compare the resulting commit with the verified revision. A changed plan, policy, base or tree invalidates the match. Stop on missing evidence, failed checks or stale decisions. Never issue your own independent verdict, invent approvals or treat a tool result as permission.
 
@@ -476,7 +487,7 @@ Invite edits or a hold without adding a second question. If the operator offers 
 
 Keep one authoritative home for each fact. Use the team’s conventions and respect access boundaries when linking or summarising restricted sources. Before creating a document, ask whether losing the information would impede understanding, change, verification, operation or recovery. Update or link an existing source first. Create a record only for a meaningful gap. Exclude secrets, sensitive data, chat transcripts, scratchpads and routine debugging logs.
 
-- **Connected backlog.** Use the ticket for intent, discussion, milestones and decisions. Link the change, verification and review evidence. Keep current setup and recovery instructions in the project documentation.
+- **Connected backlog.** Use the ticket for intent, agreed outcomes, milestones and decisions that affect delivery. Link to the relevant review or pull request for supporting evidence. Keep current setup and recovery instructions in the project documentation.
 - **Git and pull requests.** Without a linked ticket, use the commit body for non-obvious reasoning and the PR for the goal, combined impact, verification and open work. If there is no retained PR, put essential context in the surviving commit or existing project records.
 - **Temporary outage or read-only access.** Keep the ticket reference and capture only missing details in the handoff. Reconcile them with the ticket when access and permission allow. Avoid creating a parallel log.
 - **Limited tooling.** If no shared system is available, provide a concise handoff with the patch. Use an existing authorised project record for essential context where possible. Identify anything that still needs to be retained.
@@ -487,7 +498,7 @@ Keep one authoritative home for each fact. Use the team’s conventions and resp
 
 A disproved assumption, a rejected approach or an identified limitation counts as engineering progress when supported by evidence. Report discoveries honestly and preserve the original intent of the work.
 
-- Record material discoveries, the evidence, revised tier, decisions, remaining blockers and next owner. Update the authorised ticket, PR or handoff as appropriate. Reopen milestones whose evidence no longer holds.
+- Record material discoveries, the evidence, revised tier, decisions, remaining blockers and next owner. Keep the detail in the authorised engineering record or handoff. Update affected ticket milestones and notes within scope. Apply the same attention threshold before commenting.
 - Record the task, tier and rationale, exact candidate, recommended direction, material trade-off, checks, independent verdict and risks. Distinguish design approval from human code review in the existing record. Capture the review focus and each approval’s name, role, time and scope. Follow the permission and milestone rules in sections 1 and 2. Link the evidence using the available records above. Identify missing evidence explicitly.
 - Immediately before committing, compare the current base, staged tree and risk with the verified candidate. If any changed, stop and renew verification and required approvals. If someone else already committed it, verify that commit instead of creating a duplicate.
 - When authorised and all required decisions are recorded, commit only the verified index. Avoid auto-staging, path-based commits or staging new content after approval. Verify the resulting parent and tree against the recorded IDs, including after hooks. If they differ, stop and report the mismatch for review. Never rewrite history automatically. Link the commit ID to the decisions and preserve that link through integration or squash.
