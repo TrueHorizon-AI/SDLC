@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.27) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.28) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## What changes when you add TRACERS
 
@@ -74,6 +74,8 @@ A local fix becomes a design decision when the server sends one page at a time.
 - **Evaluate** — Exercise the changed screen, API, integration or job. Show the observed result and gaps. Independently challenge assumptions and tests. Escalate unresolved doubt and block on critical or material findings.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
+
+**How the agent documents code.** In files that support comments, the agent adds or updates a short header explaining the file’s purpose and capabilities. A one- or two-line comment above each new or changed function, method and class explains what it does. Existing documentation and native docstrings count.
 
 **How the agent keeps tickets useful.** The agent checks all tracker integrations authorised for the project. A supplementary integration can update a native checklist even when the primary connector only reads it. With permission, the agent updates the checklist as outcomes are verified, keeps decisions and dependencies in concise implementation notes, and links to engineering evidence. Reviews stay in the coding session. Comments flag decisions, material changes, risks, blockers or a handoff ready for acceptance. If native progress cannot be saved, the agent flags the gap once and keeps checkboxes out of the description.
 

@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.27
+# TRACERS coding loop v1.0.28
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -362,6 +362,18 @@ The implementing agent coordinates verification, resolves findings and explains 
 2. Work on the smallest coherent change. Inspect before editing. Preserve unrelated staged, unstaged and untracked changes. Update relevant tests. Keep authorisation, budgets, tool permissions, duplicate prevention, audit and promotion under deterministic control.
 3. Keep current guidance discoverable through the project README or equivalent. Update affected setup instructions, configuration examples, contracts, architecture notes and runbooks alongside the implementation, in the same logical commit where practical. Check that instructions, examples, tests and behaviour agree. Verify deployment and recovery instructions before release and retire obsolete guidance.
 4. Capture business invariants in the authoritative implementation and tests. Use a local comment for a surprising constraint. Preserve the rationale, consequences and verification of enduring decisions in an existing specification or decision record. Link to it from other records.
+
+### Explain the code where people read it
+
+**File headers.** At the top of every file you create or edit that supports comments, briefly explain its purpose and main capabilities in plain language. Aim for one sentence. Keep required opening lines, directives and licence notices in place. This applies to source code, tests, scripts, configuration and other commentable files.
+
+**Functions, methods and classes.** Write a one- or two-line comment immediately above each function, method or class you add or change. Describe what it does for its caller or what it is responsible for. Mention a return value, side effect or important constraint when it helps. Avoid repeating the name or narrating the implementation.
+
+**Keep comments accurate.** Follow the language and project conventions for placement and syntax. A native docstring in its required position counts. Reuse or update existing documentation and preserve useful detail. Before review, check the comments against the behaviour. Leave unrelated declarations alone and update generated files through their source or template.
+
+**Example · File header.** “Creates project backups and checks that they can be restored.”
+
+**Example · Function comment.** “Returns the paths of files that are missing or differ from the saved backup.”
 
 ### Reassessment and escalation
 
