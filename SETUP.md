@@ -71,7 +71,11 @@ Copy each complete folder from [skills/](./skills/) into the project directory b
 | [Codex CLI or IDE](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `$tracers-sdlc` | `$tracers-scorecard` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/tracers-sdlc` | `/tracers-scorecard` |
 
-For other harnesses, use the project’s native skills directory if supported. Otherwise copy each folder to `docs/<skill-name>/` and reference its `SKILL.md` from the project instructions. When installing the [coding skill](./skills/tracers-sdlc/), add a short instruction to apply it to implementation and review if needed. Keep scorecard activation conditional. Avoid duplicate copies or instructions.
+For other harnesses, use the project’s native skills directory if supported. Otherwise copy each folder to `docs/<skill-name>/` and reference its `SKILL.md` from the project instructions. Keep scorecard activation conditional. Avoid duplicate copies or instructions.
+
+When installing the [coding skill](./skills/tracers-sdlc/), check how existing rules handle planning, staging and approvals. Where needed, add a short project instruction with the local skill path. Preserve stricter requirements. Flag incompatible instructions for resolution before changing them.
+
+> Apply TRACERS to implementation and review alongside project rules. Keep its per-commit planning, verification and approval requirements and any stricter local controls. A final technical review cannot replace a required live decision. If rules conflict, flag both and pause the affected step.
 
 ## Update installed skills
 

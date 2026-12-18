@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.21
+# Verifiable Git compliance · v1.0.22
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 
@@ -15,6 +15,8 @@ If automation is optional, compare the work inventory and proposed groups manual
 The post-commit check validates the tier marker or trusted linked record. It cannot evaluate whether the explanation is useful or whether an agent consulted earlier decisions. For consequential changes, the reviewer opens the cited decision, checks its scope and independently derives an expected result. Withhold a passing verdict if a material expectation remains unsupported. Keep the source, case and comparison in the existing review record.
 
 ## 1. Check the proposed commits
+
+Reuse the ordered commit plan. Keep the decision, decisive check and explanation of any inseparable scope alongside it. The checker validates declared relationships. Independent review must still challenge the inventory for hidden decisions, compare intended and actual scope, and inspect evidence that the relevant interface was exercised.
 
 Use the existing ticket or planning record. Export the planned commits in order to `plan.json`. Give each change a stable item ID. Keep tests and necessary documentation with their logical change. Use one batch ID per review request or summary. List direct prerequisite commit IDs in `after`. The override flag means an additional live review rule applies beyond the normal tier.
 

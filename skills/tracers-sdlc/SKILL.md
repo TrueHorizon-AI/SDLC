@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.21
+# TRACERS coding loop v1.0.22
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -15,6 +15,8 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 
 **Before editing or reviewing existing business behaviour**, establish which rule governs each consequential outcome. At T2 and T3, automatically retrieve the relevant commit bodies and linked decisions as soon as the affected paths are known. Use the scoped history supplied by the harness or run the lookup in section 1 yourself. Verify the rule independently before relying on it. If the choice is material and unresolved, pause before writing code or tests that assume an answer. See sections 1 and 3.
 
+**Before multi-component T2 or T3 work**, show the proposed commits in dependency order with a tier and decision for each. Start only the first ready slice. Recheck its boundary before requesting review. See sections 2–4.
+
 ## Core engineering principles
 
 **Minimise the scope of human review while maximising its effectiveness.**
@@ -24,6 +26,8 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 **Preserve user intent across delays, failures, retries and competing operations. Protect work in progress and make the result of each action clear.**
 
 **Automate what can be objectively verified. Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.**
+
+**Verify behaviour where it is experienced. Exercise the changed path through the interface people or other systems use. Show what happened and what remains unverified.**
 
 **Increase the intelligence available to the agent before increasing the obligations placed on the human.**
 
@@ -71,6 +75,10 @@ Use the active conversation or an authorised review channel provided by the codi
 
 **Check discrepancies.** When guidance and implementation disagree, check the approved intent, history, code and tests. Correct demonstrably stale guidance within scope. If policy or intended behaviour remains unclear, pause the affected decision and ask the owner. Never rewrite requirements to legitimise a deviation.
 
+**Combine rules by responsibility.** Respect governing instructions, explicit scope and permissions first. Where TRACERS applies, keep its minimum controls for classification, decomposition, verification, pauses and approval. Apply repository rules and specialist skills for implementation, testing and reporting. Keep stricter compatible controls from either source. Use local conventions to fill gaps. If both requirements cannot be met, cite the conflict, pause only the affected action and seek an authorised resolution. Never silently downgrade a control or claim compliance with a skipped step.
+
+**Keep review roles distinct.** A repository may require a detailed technical review or a branch-wide report. Preserve it as evidence and give the operator a short decision request for the current candidate. A readiness verdict, a final report or a general instruction to proceed cannot replace a required checkpoint. Independent agent review cannot count as human approval.
+
 **Resolve conflicts.** Proceed when the compliant solution clearly meets the requirement. If a deviation is necessary, pause the affected work for the authorised decision and apply the mandatory review override. A ticket cannot waive project policy. Verify exception authority under section 6.
 
 - Inspect current changes. Check whether existing capabilities or simplification can achieve the outcome. Identify the intended outcome, owner, acceptance check, non-goals and behaviour that must remain true. Reuse existing evidence. For a small fix, a sentence and a regression test can suffice.
@@ -104,6 +112,14 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 **When evidence changes.** Reapply the tier rules and overrides to the revised scope and combined effect. Revisit affected design decisions before implementation. Follow the revised planning rules and reuse any approvals that still cover the design and risks.
 
 ### Plan before implementation
+
+**Plan the commits before coding.** For multi-component T2 or T3 work, identify the changes people could accept, test and reverse independently. Show one short line per proposed commit in dependency order, with its purpose, tier and reason, prerequisite, decisive check and review needed. Use the existing ticket when authorised or the conversation. Reuse this plan for any checker. Planning adds no approval step.
+
+**Make independence visible.** A ticket’s highest tier describes its combined risk. Classify each slice separately, including the integration. If several responsibilities must ship together, name the invariant that would break in an intermediate revision. Keep everything that enables a critical effect under the same critical controls.
+
+**Example plan line.** “2 · T2 · Sort all invoices before paging (shared API) · after 1 · test ordering across two pages · independent review and live owner approval.” For one proposed commit spanning several components, explain why that single boundary is necessary.
+
+**Follow the sequence.** Start only the first ready slice. Close each required live review on its exact revision before starting the next. If dependencies or risk change, update the remaining plan before proceeding. When a bundled request needs splitting, preserve the original diff and first request as evidence, mark that request superseded and return to planning. Reuse valid design decisions. Verify and review each new candidate against its own base.
 
 **Reuse what still holds.** Check the scope, source, revision, environment and assumptions behind earlier evidence. Carry forward valid context, decisions and unaffected results. Reopen what changed or remains uncertain. Link prior work once. Run independent checks in parallel where safe and authorised.
 
@@ -153,6 +169,10 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 **Assess the cumulative effect.** Compare related work and recent changes. Repeated exceptions, competing rules, unrelated responsibilities accumulating in one service, or small changes that repeatedly span modules can signal coupling. Check the effect on defects, dependencies, test effort, review scope and rollback. Reassess the tier if the combined impact changes.
 
 Assess each slice on its own and in combination with recent changes. Apply the higher tier to the integration and every change that creates, controls or enables the higher-risk behavior. Include earlier changes in the review if new interactions raise their risk. Separate commits alone do not establish independence.
+
+**Challenge the review boundary.** Before staging or presenting a patch, compare the actual diff with the plan. Could a reviewer accept one part and reasonably decline another? Can they be tested and reversed separately? Split independent decisions even at the same tier. Keep tests and essential documentation with the behaviour. File count and line count alone never decide.
+
+**When a split is unsafe.** Explain the dependency and point reviewers to the few places where risk is controlled. For example, keep an access check with every path that could bypass it. Review an independently reversible retention policy separately. If coupling prevents safe isolation, flag the architectural constraint and suggest a testable boundary.
 
 Default to one logical change per commit and one review batch per commit. At T0 or T1, combine closely related edits serving one purpose in a single commit. Keep independently reversible changes in separate commits and summarise them together when their tier and review requirements match.
 
@@ -254,6 +274,14 @@ Deletion, simplification and avoiding unnecessary code are valuable engineering 
 
 **Evaluate.** Reproduce the most consequential plausible sequence. For example, delay saving one draft and start another. Verify that the first response cannot erase the new draft. Keep a regression test for a confirmed failure where practical.
 
+**Verify behaviour where it is experienced.** Choose the smallest safe check that demonstrates the outcome on this revision. Use an authorised environment and representative data. Existing automated coverage counts when it exercises the same path. For a defect, reproduce the failure where feasible, then show the fix. Match failure and recovery checks to risk. Mechanical edits need no runtime exercise.
+
+**User interfaces.** Open the running app, perform the changed action and inspect the visible result and console. Check relevant loading, empty, error, keyboard and responsive states. For a saved change, reload and verify persistence. A passing build cannot establish that the screen works.
+
+**Services and background work.** Call the API as a representative consumer and check the response and resulting state. Exercise integrations across the actual boundary in a safe test environment. Trigger a job and inspect its effects, including retry or duplicate handling where material. Distinguish simulated dependencies from those exercised directly.
+
+**Report the observation.** Give the action, observed result and material gaps in one line. For example, “In the test app I saved a draft and reopened it after refresh. Its text survived. Mobile remains unchecked.” If blocked, give the reason, substitute evidence, residual risk and next check. Never claim an untested path passed. Hold the affected step when essential evidence is missing.
+
 ### Who verifies what
 
 The implementing agent coordinates verification, resolves findings and explains the decision the human needs to make. Apply the existing tier rules and mandatory overrides to each revision.
@@ -309,6 +337,10 @@ Return to the earliest phase affected by new evidence. Carry forward work and de
 
 **What is staged is what is being reviewed. What is approved is what gets committed.**
 
+**Default to Staged Changes.** Check staging authority and the index early. If authority is unclear, ask once whether you may stage one candidate at a time for review. Respect an existing answer. Permission to stage never authorises a commit. When safe and authorised, stage only this candidate and point to the correct workspace.
+
+**Explain any fallback.** If staging is unsafe, unavailable or outside scope, say why. Label the alternative “patch only” and give its location, base, immutable revision and inspection points. Match its contents to the intended scope and verified snapshot. Keep other edits and measurement records separate. The same checks and approval rules apply.
+
 For each T2 or T3 change, one live checkpoint covers one staged diff and one intended commit. Both T3 reviewers decide on the same revision. Use the same boundary for mandatory review overrides.
 
 1. **Isolate the work.** Inspect the working tree and index before editing and again before staging. Finish prerequisites first. Keep one active candidate per index. Give concurrent agents separate working copies with separate indexes. Never clear, stash, unstage, overwrite or absorb another person’s work to prepare a review.
@@ -318,8 +350,6 @@ For each T2 or T3 change, one live checkpoint covers one staged diff and one int
 5. **Check readiness for a decision.** Request sign-off only after the technical checks and independent reviews required at that point have passed. If a required check, reviewer or result is missing, or a blocking finding remains, stop at the affected step and explain what would resolve it. Human approval cannot waive required verification. Passing checks cannot replace required human judgement. Keep later release checks explicitly open until they run.
 6. **Present and pause when required.** Point to the correct IDE workspace and Staged Changes, or the complete staged diff. Leave the index intact for inspection. Do not stage another change, commit or begin the next slice while a live decision is pending.
 7. **Handle edits.** Preserve reviewer edits. Explain what changed since the last review, revise only the candidate, restage selectively, reverify and obtain fresh decisions for the new revision. Keep the complete diff accessible alongside the delta. On hold or rejection, keep the change paused.
-
-Without Git or safe staging, use a reviewable patch and stable base and snapshot identifiers. Label it “patch only”, give its location and never claim it is staged. The same checks and approval rules apply.
 
 **For AI systems**, test the production path safely, including retrieval, tools, permissions and effective model. Include versioned normal, edge, ambiguous, adversarial, permission, stale-data, duplicate, failure and abstention cases as applicable. Measure success, groundedness, unsafe actions, intervention, latency and cost per success.
 
@@ -365,6 +395,10 @@ State the current tier, any change in tier and what is paused. Summarise the goa
 ### Live decisions for T2 and T3
 
 For **each T2 or T3 candidate**, request review immediately when the verified diff is ready, **before committing or starting the next slice**. Never accumulate a review queue or defer the first decision to a pull request. A pull request (PR) can carry evidence and additional integration checks. If the coding environment already created a commit, freeze at its exact ID and request review now. Do not advance it or rewrite history to simulate prior approval.
+
+**Check the question before sending.** Could the owner tell what they are accepting and why it matters from the message alone? Name the behaviour, recommendation, consequence, decisive observation and remaining risk. Ask the named reviewer whether they accept that behaviour and its consequences on this revision. Rewrite a generic “Do you approve this revision?” even if the evidence is linked. Keep supporting detail below the question.
+
+**Example of the decision.** “A stale search index could expose messages to a former participant. I recommend rechecking access before returning each result. Our revocation test hid the old result. Large searches may take longer and we have yet to measure that cost. Maya, do you approve the live access check and that latency risk for S9?” Include the full T3 safeguards when applicable.
 
 Keep the request to one screen. Under the question, identify the proposed subject, base, staged tree, file count and the most important lines to inspect in the IDE. Keep the complete diff accessible. Link it and the tests or give the exact local revision and paths. State actual results, independent verdict, material gaps and remaining risks openly. Show the detection signal and recovery action. For a patch or existing commit, replace the staging details with its actual status, ID and location.
 
@@ -442,13 +476,17 @@ Apply the standalone **tracers-scorecard** skill only when requested or enabled 
 - If scorecard automation is unavailable, provide a clearly labelled manual summary from authorised evidence only. Leave unknowns unscored. Do not claim automated collection or persistence.
 - During Steward, count the outcome once on target validation, then add sampled findings and follow-up evidence when available. Regenerate the report from the combined records. State coverage and trade-offs. Keep unavailable values unknown. The scorecard grants no authority to share data or change policy.
 
-**What did human review contribute?.** Use existing evidence for each completed human decision. Distinguish approval as proposed, approval after clarification, a change in technical direction, a corrected product assumption and a defect caught by the human. Flag unnecessary escalation separately only when an independent assessment supports it. Approval without edits can be valuable. Never infer comprehension or count silence as approval.
+**Audit the review boundary.** When measurement is enabled, compare the original ordered plan with actual work and checkpoints. Sample complete outcomes across tiers. Check whether independent choices were identified, prerequisites and pauses respected, and each review covered one coherent decision. Compare intended scope, staged diff or explained alternative, verified revision and request.
+
+**Measure the evidence.** Assess whether the question made the decision clear and the affected behaviour was exercised through its real interface. Preserve the first request separately from repairs. Use the existing evidence and independent assessment. Count each validated outcome once per measure. Exclude unknown or wholly inapplicable observations and show coverage.
+
+**What did human review contribute?** Use existing evidence for each completed human decision. Distinguish approval as proposed, approval after clarification, a change in technical direction, a corrected product assumption and a defect caught by the human. Flag unnecessary escalation separately only when an independent assessment supports it. Approval without edits can be valuable. Never infer comprehension or count silence as approval.
 
 **Measure the cost of interruptions.** When measurement is enabled, count each distinct human decision or redirect once. Separate corrections, questions the agent could have answered, productive decisions and required oversight. Compare avoidable interruptions per measured outcome and active review time with correctness, defects, rework and missed reviews for similar work. Use existing evidence. Leave gaps unknown and never interrupt delivery to collect metrics.
 
-**How long until the change was stable?.** Measure elapsed time from acceptance to first candidate, verified delivery and confirmed stable outcome. Use the same follow-up window for comparable work. If nothing needed repair, stability dates to validation. Otherwise use the last verified repair that held through the window. Include waiting and retries once. Report unresolved outcomes and missing evidence alongside the median.
+**How long until the change was stable?** Measure elapsed time from acceptance to first candidate, verified delivery and confirmed stable outcome. Use the same follow-up window for comparable work. If nothing needed repair, stability dates to validation. Otherwise use the last verified repair that held through the window. Include waiting and retries once. Report unresolved outcomes and missing evidence alongside the median.
 
-**What did stability cost?.** Compare active human effort through delivery with effort including attributable follow-up rework. Keep effort separate from elapsed time. Count each repair and cost once. Compare similar work and check coverage before drawing conclusions about the process.
+**What did stability cost?** Compare active human effort through delivery with effort including attributable follow-up rework. Keep effort separate from elapsed time. Count each repair and cost once. Compare similar work and check coverage before drawing conclusions about the process.
 
 ## 6. Emergency and exception handling
 

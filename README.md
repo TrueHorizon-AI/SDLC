@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.21) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.22) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -39,12 +39,14 @@ A local fix becomes a design decision when the server sends one page at a time.
 ## How the skill guides the coding loop
 
 - **Target** — Find the goal and relevant backlog decisions. Automatically gather scoped history for T2 and T3 changes to existing behaviour.
-- **Risk** — Scale planning and review to each change and the combined impact of related work.
+- **Risk** — For multi-component T2/T3 work, show the proposed commits, tiers, dependencies, checks and reviews before coding. Recheck combined risk.
 - **Architect** — Separate established rules from assumptions. Resolve material uncertainty before coding. Protect drafts and user intent through retries, delays and competing edits.
-- **Craft** — Stage one change at a time when authorised. Reassess stalled fixes and escalate scope changes.
-- **Evaluate** — Independently derive the expected result and challenge both tests and code. Escalate unresolved technical doubt to a more capable reviewer. Block on critical or material findings.
+- **Craft** — Split decisions a reviewer could accept separately, even at the same tier, when safe. Explain inseparable changes. Stop at each required review before starting the next slice.
+- **Evaluate** — Exercise the changed screen, API, integration or job. Show the observed result and gaps. Independently challenge assumptions and tests. Escalate unresolved doubt and block on critical or material findings.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
+
+**How project rules fit.** Keep the project’s coding, testing and reporting conventions alongside TRACERS. Apply stricter compatible controls. A branch review or technical verdict cannot replace a required per-commit decision. If rules genuinely conflict, the agent flags both and pauses the affected action.
 
 ## When to expect a review
 
@@ -59,17 +61,17 @@ At a live checkpoint the agent explains the user impact, recommends a direction 
 
 > **T2 · Manual review required · Paused · A7.** Customers can still see their orders during a catalog timeout. I recommend omitting the optional label until the catalog recovers. Maya, do you approve that fallback for A7?
 
-Review **Staged Changes** or the exact patch before commit. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
+Review **Staged Changes** for one intended commit. The agent asks once if staging permission is unclear. If staging is unsafe, unavailable or outside scope, expect a **patch only** explanation, location, base and revision. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
 The optional [Git compliance checker](./skills/tracers-sdlc/references/compliance.md) validates the plan, runs checks against the staged tree and matches review evidence to the resulting commit. The coding skill works without Python. The checker needs Git and Python 3.9+. Without a local checker, use the configured runner or disclose manual checks when automation is optional. A mandatory CI or harness gate still has to pass.
 
 ## Measure the impact
 
-The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) works independently. Establish a baseline with your current workflow, then compare similar changes after adoption. Check whether each patch had the right tier, belonged in its review batch and matched the reviewed revision. See which reviews clarified a decision, changed direction or caught a defect. Compare avoidable interruptions and active review time with correctness, rework, missed reviews and time to stable delivery.
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) works independently. Measure your current workflow first or start alongside the SDLC. In **Review practice**, check whether the agent identified independent changes, followed the plan, presented the right diff, explained the decision and exercised the affected workflow. Compare the time saved with defects, missed reviews and rework. Each validated outcome counts once. Missing evidence stays unscored.
 
 - **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
 - **Use** — Add the scorecard at any time with the [setup prompt](#set-up-your-coding-agent). You can also choose an approved external folder, pause or opt out. [Update installed skills](#update-installed-skills) without resetting your records.
-- **Share** — Contributors add separate records. Rebuild the HTML and Markdown summary after merging. The [methodology](./skills/tracers-scorecard/references/methodology.md) explains timing, cost, samples and gaps. Measurement adds no approval gates.
+- **Share** — Upgrade shared readers before adding v1.3.0 events. Contributors add separate records. Rebuild the HTML and Markdown summary after merging. The [methodology](./skills/tracers-scorecard/references/methodology.md) explains timing, cost, samples and gaps. Measurement adds no approval gates.
 
 <!-- Keep the principles, loop, version and tier table aligned with the standard and skill on each revision. -->
 ## Engineering principles
@@ -81,6 +83,8 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.2.0) w
 - **Preserve user intent across delays, failures, retries and competing operations.** Protect work in progress and make the result of each action clear.
 
 - **Automate what can be objectively verified.** Independently challenge what requires technical reasoning. Reserve human attention for decisions requiring judgement, understanding and accountability.
+
+- **Verify behaviour where it is experienced.** Exercise the changed path through the interface people or other systems use. Show what happened and what remains unverified.
 
 - **Increase the intelligence available to the agent before increasing the obligations placed on the human.**
 
