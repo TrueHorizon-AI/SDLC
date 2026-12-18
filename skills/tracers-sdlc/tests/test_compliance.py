@@ -159,13 +159,31 @@ class GitChecks(unittest.TestCase):
         save('evidence', self.record)
         with self.assertRaisesRegex(ValueError, 'threat'):
             self.run_mode('review')
-        self.record.update(threat_pass=True, outside_approver='outside')
-        for ids in [['lead'], ['lead','lead'], ['lead','other'], ['lead','agent'], ['dev','outside']]:
+        self.record.update(threat_pass=True)
+        save('evidence', self.record)
+        self.run_mode('review')
+        # Design approval, risk ownership and an independent verdict do not approve code.
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            self.run_mode('gate')
+        save('evidence', dict(self.record, qualified_approvals=['lead','other']))
+        with self.assertRaisesRegex(ValueError, 'owner'):
+            self.run_mode('gate')
+        self.record.update(owner='lead')
+        for ids in [[], ['other'], ['lead','lead'], ['lead','agent'], ['dev','lead']]:
             save('evidence', dict(self.record, qualified_approvals=ids))
             with self.assertRaises(ValueError):
                 self.run_mode('gate')
-        save('evidence', dict(self.record, qualified_approvals=['lead','outside']))
+        for ids in [['lead'], ['lead','other']]:
+            save('evidence', dict(self.record, qualified_approvals=ids))
+            self.run_mode('gate')
+        # The operator can also be distinct from the technical design owner.
+        save('evidence', dict(self.record, owner='operator', qualified_approvals=['operator']))
         self.run_mode('gate')
+        for field, missing in [('critical_checks_pass',False), ('risk_owner',None),
+                               ('independent_pass',None), ('threat_pass',False)]:
+            save('evidence', dict(self.record, qualified_approvals=['lead'], **{field:missing}))
+            with self.assertRaises(ValueError):
+                self.run_mode('gate')
 
     def test_history_and_post_commit(self):
         self.plan.append(dict(entry('b'), after=['a']))

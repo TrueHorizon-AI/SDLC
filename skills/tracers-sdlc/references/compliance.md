@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.22
+# Verifiable Git compliance · v1.0.23
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 
@@ -59,14 +59,14 @@ The runner receives a clean copy of the raw staged blobs. It must run all requir
 
 ## 3. Review and gate the exact revision
 
-Have the independent review and approval services supply `decisions.json` for the verified receipt. These fields represent positive attestations only. Do not emit a passing verdict for open blockers. Revoke obsolete records. Never use an agent-written response as approval evidence.
+Have the independent review and approval services supply `decisions.json` for the verified receipt. These fields represent positive attestations only. Do not emit a passing verdict for open blockers. Revoke obsolete records. Never use an agent-written response as approval evidence. At T2 and T3, count a human approval only for the exact implementation reviewed. Keep design approval separate. The checker matches attestations to the revision and cannot establish whether someone inspected the code or understood it.
 
 | Field | Trusted source |
 | --- | --- |
 | `receipt`, `author` | Verification digest and author identity |
 | `independent_pass` | Distinct authorised independent reviewer ID at T1–T3 after passing review |
-| `owner`, `qualified_approvals` | Required owner ID at T2 or live override, and distinct qualified human IDs who have already approved |
-| `risk_owner`, `critical_checks_pass`, `threat_pass`, `outside_approver` | At T3, risk owner, two true evidence flags and the outside reviewer ID among at least two qualified approvers |
+| `owner`, `qualified_approvals` | At T2, T3 or a live override, identify the named human operator as owner and include that ID in the list of qualified human approvals for this exact revision |
+| `risk_owner`, `critical_checks_pass`, `threat_pass` | At T3, name the residual-risk owner and provide both passing checks |
 | `linked_commit` | Optional full commit ID only when project policy records the tier in a trusted linked record |
 
 ```sh
@@ -75,6 +75,8 @@ python3 "$CHECK" gate plan.json --policy /trusted/policy.json --id api --receipt
 ```
 
 `review` checks readiness to ask. It allows outstanding human decisions. Use the normal live checkpoint and remain paused. `gate` checks actual required approval records. After an independently authorised commit, repeat `gate` with `--commit` and the full commit ID. It checks the parent, tree and tier prefix or `TRACERS-Tier` trailer. Retain its successful output for the next candidate. A post-commit mismatch must block integration and prompt investigation. Never rewrite history to hide it.
+
+One authorised human operator approval satisfies the default development requirement at T2 and T3. The same person may approve the T3 design separately. For older T3 integrations, supply the explicit `owner` field. The checker never infers the operator from a design record or a list of approvers. PR review remains separate and is outside this checker.
 
 The checker does not stage, commit, push, grant permission, judge code semantics or install repository controls. It supports ordinary single-parent commits and root commits. Merges, submodules, symlinks, alternate approval routes and stricter local requirements need appropriate project controls outside this helper. Never bypass a required gate. Avoid publishing evidence or sensitive paths in source control.
 

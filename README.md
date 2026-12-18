@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.22) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.23) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -41,7 +41,7 @@ A local fix becomes a design decision when the server sends one page at a time.
 - **Target** — Find the goal and relevant backlog decisions. Automatically gather scoped history for T2 and T3 changes to existing behaviour.
 - **Risk** — For multi-component T2/T3 work, show the proposed commits, tiers, dependencies, checks and reviews before coding. Recheck combined risk.
 - **Architect** — Separate established rules from assumptions. Resolve material uncertainty before coding. Protect drafts and user intent through retries, delays and competing edits.
-- **Craft** — Split decisions a reviewer could accept separately, even at the same tier, when safe. Explain inseparable changes. Stop at each required review before starting the next slice.
+- **Craft** — Isolate independently reviewable changes, even within one approved design. Explain inseparable changes. Stop at each required review before starting the next slice.
 - **Evaluate** — Exercise the changed screen, API, integration or job. Show the observed result and gaps. Independently challenge assumptions and tests. Escalate unresolved doubt and block on critical or material findings.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
@@ -54,12 +54,16 @@ A local fix becomes a design decision when the server sends one page at a time.
 | --- | --- | --- |
 | T0 · Mechanical | Fix a typo | Batch summary or sampling |
 | T1 · Bounded | Add local sorting | Independent agent review and an optional human sanity check |
-| T2 · Material | Change a public API | Independent agent review and live approval from the named owner before each commit |
-| T3 · Critical | Change tenant isolation | The technical owner approves the design first. Two qualified humans approve each commit, one outside the authoring context. |
+| T2 · Material | Change a public API | After independent agent review, the human operator reviews the code and approves each proposed commit live. |
+| T3 · Critical | Change tenant isolation | Technical owner design approval first. The operator reviews the code as at T2, with independent critical-path and threat checks, a risk owner and a recovery plan. |
 
-At a live checkpoint the agent explains the user impact, recommends a direction and asks one specific question. Keep detailed evidence in the review record. Surface the risks and gaps that matter to the decision. A clarification keeps the change paused.
+**During development, T2 and T3 each require one human code review per proposed commit.** The operator driving the work reviews the code. Stricter project rules still apply.
 
-> **T2 · Manual review required · Paused · A7.** Customers can still see their orders during a catalog timeout. I recommend omitting the optional label until the catalog recovers. Maya, do you approve that fallback for A7?
+- **Design approval** — Are we taking the right approach? The agent recommends a direction and seeks input on unresolved consequential choices before coding. T3 requires technical owner approval.
+- **Code review** — Does the implementation deliver it safely? Every T2 and T3 commit needs human inspection of the exact diff and tests, even with an approved design.
+- **Comprehension checkpoint** — What are we accepting? The agent explains impact, remaining risk and recovery during code review. One informed sign-off covers the implementation and its consequences.
+
+> **T2 · Human code review required · Paused · A7.** Maya, please review the timeout fallback in `orders.ts` lines 42–48 and its tests. Both clients kept orders visible without the optional label and still surfaced order errors. After inspecting the code, do you approve that implementation in A7?
 
 Review **Staged Changes** for one intended commit. The agent asks once if staging permission is unclear. If staging is unsafe, unavailable or outside scope, expect a **patch only** explanation, location, base and revision. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
@@ -77,6 +81,8 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) w
 ## Engineering principles
 
 - **Minimise the scope of human review while maximising its effectiveness.**
+
+- **Minimise the cognitive cost of human review without diminishing its depth or rigour.**
 
 - **Apply the minimum sufficient process to achieve the required level of confidence.** Reuse valid evidence and spend additional effort where uncertainty remains.
 
@@ -103,5 +109,7 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) w
 - **Measure engineering outcomes.** Evaluate speed, cost, quality, understanding and risk together. Use evidence to improve how the team works.
 
 ## Roadmap
+
+**Pull request review.** Define how a second qualified human outside the authoring context reviews the combined T3 change before merge. The current checker covers individual commits. The two-human PR rule is planned and is not yet enforced.
 
 **Optional context preloading.** Add ready-to-use harness integrations that automatically supply relevant engineering decisions before implementation and review. Test whether this helps smaller and open-weight models make more accurate decisions with fewer unnecessary questions, while tracking missed defects and unsafe approvals.

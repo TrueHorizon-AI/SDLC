@@ -168,10 +168,7 @@ def decisions(candidate, receipt, evidence, final):
     humans = evidence.get('qualified_approvals', [])
     require(labels(humans) and author not in humans and evidence.get('independent_pass') not in humans,
             'Approvals must be distinct from author and agent')
-    if tier == 'T3':
-        require(len(humans) >= 2 and evidence.get('outside_approver') in humans,
-                'T3 needs two qualified approvers including an outside reviewer')
-    if tier == 'T2' or candidate['override']:
+    if tier in ('T2', 'T3') or candidate['override']:
         require(evidence.get('owner') in humans, 'Required owner approval missing')
 
 
