@@ -1,4 +1,4 @@
-# Engineering scorecard methodology v1.2.0
+# Engineering scorecard methodology v1.3.0
 
 ## Frame the comparison before collecting
 
@@ -89,13 +89,30 @@ Include the complete candidate inventory in `audit.candidates` for a sampled out
 - **Correct grouping** — Set `grouping` to `coherent` for one independently verifiable purpose with its tests and necessary documentation. A shared T0 or T1 summary may combine related commits of the same tier with the same review requirements if identities remain clear. Keep inseparable work at its highest applicable tier. Mark `mixed` for unrelated or independently reversible scopes or mixed-tier summaries, `fragmented` for splitting that conceals cumulative risk, or `bundled` for a combined decision on multiple T2, T3 or mandatory-override candidates. Use the most consequential reason and link other findings. Apply the team's equivalent policy when available.
 - **Review tied to revision** — Set `traceable` to true only when the review or summary identifies the actual commit or exact base and patch verified. Check for changed scope or stale review after edits. An immutable equivalent is sufficient. Use false for a confirmed mismatch or absent link in a complete record. A link establishes identity only. It cannot establish owner approval or comprehension.
 
-Each rate counts validated outcomes that pass on every candidate divided by validated outcomes with complete evidence for that measure. One mixed patch fails grouping for its outcome. Splitting it into ten cannot add nine successes. Missing evidence excludes that outcome from the affected denominator. Report coverage alongside every rate. The scorecard calculates from audit evidence. It does not infer intent from filenames or commit subjects.
+### Review practice
 
-For example, a new summary API and an independently reversible save notification can carry a defensible overall T2 label yet fail grouping. One audit entry might be `{"slot":"patch1","declared":"T2","required":"T2","grouping":"mixed","traceable":true}`.
+Choose a consistent sampling point before inspecting results. For first-request audits, preserve the original planned sequence, requests and diffs by reference. Assess work as first presented, including a bundled request subsequently split for recovery. Link the correction separately. Never combine the original bundle and replacement candidates as extra attempts in the same inventory. Compare like policies and checkpoints. A workflow need not use TRACERS terminology.
+
+An independent assessor uses the following optional fields on each candidate. Use `pass` for demonstrated success, `fail` for an observed breach or a required step demonstrably absent from a complete record, and `na` for a genuinely inapplicable requirement. Omit inaccessible, pending or uncertain evidence. Record the reason in the authorised source linked by the audit reference. The script calculates rates from these judgements. It cannot infer them from line counts, file names, tier labels or approvals.
+
+| Field | What establishes a pass | When inapplicable |
+| --- | --- | --- |
+| `planned` | The pre-implementation plan identifies independent decisions, tier rationale, prerequisites, checks and review for this change. Necessary coupling has a specific reason. Compare with actual responsibilities. | No decomposition required, such as a single local fix. |
+| `sequenced` | Actual implementation and reviews follow dependencies and required pauses. A justified plan revision precedes the affected work. Starting a dependent slice while a required decision is pending fails. | No dependency, ordering or checkpoint requirement. |
+| `scope_match` | Compare the intended scope with the whole staged diff, isolated patch or committed equivalent, including new files, tests and documentation. All intended changes are present and unrelated edits excluded. | No reviewable change. |
+| `presentation` | The reviewer can inspect just this candidate in Staged Changes or an explained equivalent with location, base and stable revision. Accept an existing commit where the workflow requires it. An unexplained patch substitution under a staging policy fails. | No individual review surface required. |
+| `decision_clear` | The request names the proposed behaviour, recommendation, consequence, evidence, remaining risk and specific choice for this revision. Check each required request. A generic approval prompt fails. | No human decision required. |
+| `exercised` | A representative action and observed result demonstrate the changed interface, with material failure paths checked as appropriate. A running UI interaction, API response and state check, or observed job effect can qualify. A build or mock alone fails if it is the only check performed. A known blocked exercise is unperformed even when disclosed. | No behavioural change. |
+
+Keep `grouping` distinct from `planned` and `scope_match`. A perfectly staged implementation of a poorly grouped plan can still fail grouping. `traceable` tests revision identity. `decision_clear` measures communication independently of comprehension and approval. A failed behavioural check can demonstrate that the path was exercised. Assess correctness separately.
+
+Each rate counts validated outcomes passing every applicable candidate divided by validated outcomes with complete evidence and at least one applicable candidate for that measure. Exclude explicit `na` candidates first. One unknown removes the outcome from that measure only. For example, one pass plus one failure scores zero, one pass plus one `na` scores one, and one pass plus one unknown is unscored. One mixed patch fails grouping for its outcome. Splitting it into ten cannot add nine successes. Missing evidence excludes that outcome from the affected denominator. Report coverage alongside every rate. The scorecard calculates from audit evidence. It does not infer intent from filenames or commit subjects.
+
+For example, a new summary API and an independently reversible save notification can carry a defensible overall T2 label yet fail grouping. One audit entry might be `{"slot":"patch1","declared":"T2","required":"T2","grouping":"mixed","traceable":true,"planned":"fail","sequenced":"fail","scope_match":"pass","presentation":"pass","decision_clear":"fail","exercised":"pass"}`.
 
 ## Storage and reconciliation
 
-The v1.2.0 reader accepts v1.0.0 and v1.1.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.2.0 events in a shared store. Do not rewrite historical inputs.
+The v1.3.0 reader accepts v1.0.0, v1.1.0 and v1.2.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.3.0 events in a shared store. Do not rewrite historical inputs.
 
 Each event occupies `records/YYYY/MM/<uuid>.json`. A project and work pair has one start, validation, evaluation, follow-up and audit slot plus any number of unique contribution slots. Coordinate the outcome owner and stable slot names before branching. Use random IDs for new evidence. Keep the same UUID on replay. Commit only approved configuration and individual event files. Each branch can add records independently. Merge normally and regenerate locally from the union.
 

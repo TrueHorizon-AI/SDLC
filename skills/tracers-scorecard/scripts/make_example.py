@@ -22,7 +22,7 @@ def generate():
             tier = [1,2,0,1,2,3,1,2][index]
             scale = tier+1
             add('start',begin,dict(team=['North','South'][(j//8+index)%2],cohort=cohort,
-                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.17'][c],
+                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.22'][c],
                     type=['feature','defect','maintenance','feature','defect','incident','maintenance','feature'][index],
                     complexity=['small','small','medium','large'][tier],tier='T'+str(tier),
                     harness=['Orbit','Relay'][int(j%3==0)],model=['Quartz','Slate'][int(j%5==0)],
@@ -74,6 +74,25 @@ def generate():
                 expected = 'T'+str(tier+1 if under else tier-1 if route=='over' else tier)
                 audit['candidates']=[dict(slot='patch1',declared='missing' if j%11==4 else actual,
                     required=expected,grouping='mixed' if j%9==2 else 'coherent',traceable=j%7!=1)]
+                # Illustrative audit judgements. Preserve the original delivery sample.
+                patch = audit['candidates'][0]
+                multiple = tier >= 2 and j % 3 != 0
+                live = expected in ('T2','T3')
+                def result(ok):
+                    return 'pass' if ok else 'fail'
+                patch.update(planned=result(j % (5+c) != 1) if multiple else 'na',
+                             sequenced=result(j % (4+3*c) != 1) if multiple else 'na',
+                             scope_match=result(j % 13 != 0),
+                             presentation=result(j % (6+c) != 3) if live else 'na',
+                             decision_clear=result(j % (5+2*c) != 2) if live else 'na',
+                             exercised=result(j % (7+c) != 1) if tier else 'na')
+                if multiple and patch['grouping']=='coherent':
+                    audit['candidates'].append(dict(slot='patch2',declared=actual,required=expected,
+                        grouping='coherent',traceable=True,planned='pass',sequenced='pass',
+                        scope_match='pass',presentation='pass' if live else 'na',
+                        decision_clear='pass' if live else 'na',exercised='pass'))
+                if j%10==3:
+                    del patch['exercised']
                 if j%4!=0:
                     audit['comprehension'] = dict(explain=j%19!=0,maintain=True,recover=j%(5+3*c)!=1)
                 add('audit',end+timedelta(days=3),audit)

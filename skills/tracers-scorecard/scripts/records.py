@@ -8,8 +8,8 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.2.0'
-VERSIONS = ('1.0.0', '1.1.0', VERSION)
+VERSION = '1.3.0'
+VERSIONS = ('1.0.0', '1.1.0', '1.2.0', VERSION)
 DECISIONS = {
     'approved':'Approved as proposed',
     'clarified':'Approved after clarification',
@@ -40,9 +40,19 @@ def arr(field):
 INTERVAL = obj({'stage':enum(*STAGES),'start':STAMP,'end':STAMP})
 DECISION = obj({'slot':SLUG,'outcome':enum(*DECISIONS),'unnecessary':FLAG},['unnecessary'])
 TIERS = ('T0','T1','T2','T3')
+# Missing means unknown. Only an explicit na removes a candidate from a check.
+REVIEW_CHECKS = {
+    'planned': ('Independent changes identified', 'Before coding, the plan separates independent decisions, explains necessary coupling and identifies checks and reviewers.'),
+    'sequenced': ('Review sequence followed', 'Work followed the dependency order and required pauses, including justified replanning before a change in direction.'),
+    'scope_match': ('Review scope matched', 'The actual diff contains the intended change, its checks and essential documentation, with no extra or missing work.'),
+    'presentation': ('Review ready to inspect', 'The exact change was staged for review or the reviewer received an explained, inspectable equivalent.'),
+    'decision_clear': ('Decision made clear', 'The request names the behaviour, recommendation, consequence, evidence and risk the human is asked to accept for this revision.'),
+    'exercised': ('Behaviour exercised', 'Evidence shows the changed workflow ran through the interface used by a person or consuming system, with an observed result.')
+}
 CANDIDATE = obj({'slot':SLUG,'declared':enum(*TIERS,'missing'),'required':enum(*TIERS),
                  'grouping':enum('coherent','mixed','fragmented','bundled'),
-                 'traceable':FLAG},['declared','required','grouping','traceable'])
+                 'traceable':FLAG, **dict.fromkeys(REVIEW_CHECKS,enum('pass','fail','na'))},
+                ['declared','required','grouping','traceable',*REVIEW_CHECKS])
 DATA = {
     'start':obj({'team':SLUG,'cohort':enum('baseline','current'),'process':SLUG,
                  'process_version':SLUG,'type':enum('feature','defect','maintenance','incident'),
@@ -222,6 +232,8 @@ METRICS = [
  ('tier_match','Effective tier correct','%','rate',1,'Routing','All declared tiers match independent assessment of the actual changes. Requires a label and assessment for every candidate. Read with Tier recorded.'),
  ('grouping','Correct grouping','%','rate',1,'Routing','All changes form coherent units. Separable tiers stay apart, related risk stays visible and mandatory reviews are individual.'),
  ('traceable','Review tied to revision','%','rate',1,'Routing','Every review or summary identifies the exact patch and base or commit verified. A match does not imply approval.'),
+ *((key,label,'%','rate',1,'Review practice',description)
+   for key,(label,description) in REVIEW_CHECKS.items()),
  ('misroute','Misclassification','%','rate',-1,'Routing','Under- or over-classified at the time of the original decision.'),
  ('escaped','Escaped risk','%','rate',-1,'Routing','Audits finding a material risk missed before release.'),
  ('debt','Maintenance effort','min','mean',-1,'Maintenance','Minutes attributable to existing architecture during follow-up.'),
@@ -402,6 +414,10 @@ def build(records,cfg):
                         put('grouping',all(u['grouping']=='coherent' for u in units),audit)
                     if all('traceable' in u for u in units):
                         put('traceable',all(u['traceable'] for u in units),audit)
+                    for field in REVIEW_CHECKS:
+                        results = {u.get(field) for u in units} - {'na'}
+                        if results and None not in results:
+                            put(field, results == {'pass'}, audit)
                 if 'comprehension' in ad:
                     put('understanding',all(ad['comprehension'].values()),audit)
                 if 'escaped_risk' in ad:

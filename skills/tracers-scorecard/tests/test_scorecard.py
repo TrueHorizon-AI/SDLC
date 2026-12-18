@@ -11,7 +11,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from records import build, read, summary
+from records import REVIEW_CHECKS, build, read, summary
 from scorecard import render
 
 CFG = read(ROOT/'examples/config.json')
@@ -58,6 +58,34 @@ class Measures(unittest.TestCase):
         for units in [[],[first,dict(first,declared='T3')],[{'slot':'a'}],[dict(first,required='T4')]]:
             with self.assertRaises(ValueError):
                 score(*units)
+
+    def test_review_practice(self):
+        def measure(*units, final=True):
+            audit=clone(AUDIT,data={'candidates':list(units)})
+            data=build([START,audit]+([FINAL] if final else []),CFG)
+            return summary(data)[0]
+        first=dict(slot='a',grouping='mixed',traceable=True,**dict.fromkeys(REVIEW_CHECKS,'pass'))
+        second=dict(first,slot='b',grouping='coherent')
+        self.assertEqual(measure(first,second)['grouping'],(0,1,1))
+        for key in REVIEW_CHECKS:
+            for outcome,expected in [('pass',100),('fail',0),('na',100)]:
+                result=measure(first,dict(second,**{key:outcome}))
+                self.assertEqual(result[key],(expected,1,1))
+                self.assertEqual(result['traceable'],(100,1,1))
+            self.assertEqual(measure(first,dict(slot='b',declared='T1'))[key],(None,0,1))
+            self.assertEqual(measure(dict(first,**{key:'na'}))[key],(None,0,1))
+            self.assertEqual(measure(first,final=False)[key],(None,0,0))
+            for invalid in (True,'unknown',None):
+                with self.assertRaises(ValueError):
+                    measure(dict(first,**{key:invalid}))
+
+    def test_legacy_review_audit(self):
+        unit=dict(slot='a',declared='T3',required='T3',grouping='coherent',traceable=True)
+        old=clone(AUDIT,version='1.2.0',data={'candidates':[unit]})
+        data=build([START,FINAL,old],dict(CFG,version='1.2.0'))
+        self.assertEqual(summary(data)[0]['grouping'],(100,1,1))
+        for key in REVIEW_CHECKS:
+            self.assertEqual(summary(data)[0][key],(None,0,1))
 
     def test_overlap(self):
         shared = [clone(r,work='copy') for r in ONE]
