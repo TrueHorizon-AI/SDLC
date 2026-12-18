@@ -26,6 +26,15 @@ Name a single skill to update just that one. The [setup guide](./SETUP.md) also 
 
 The coding skill works without Python. Automated scorecards require Python 3.9+. Custom harnesses can [supply decision history up front](./skills/tracers-sdlc/references/context.md).
 
+## Remove TRACERS
+
+```text
+Remove TRACERS from this project. Confirm the cleanup with me first.
+Follow https://github.com/TrueHorizon-AI/SDLC/blob/main/REMOVE.md
+```
+
+The agent [checks what’s installed](./REMOVE.md) and asks once before deleting skills, project instructions, scorecard records, reports and logs. Say “keep the scorecard” to remove only the coding skill.
+
 ## Try it on one change
 
 Give the agent the task, any ticket reference and the actions it may take. Open the [HTML standard](./index.html) locally for the full review rules.

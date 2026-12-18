@@ -1,6 +1,8 @@
 # TRACERS setup guide
 
-Use this guide in the engineer’s target project. **Ask one short question at a time.** Offer only relevant choices, wait for the answer and skip decisions already made. Never present the whole guide as a questionnaire. If the engineer has already specified the action and scope, proceed directly.
+For removal, follow the [removal guide](./REMOVE.md) and wait for confirmation before changing anything.
+
+Use this guide in the engineer’s target project for installation or updates. **Ask one short question at a time.** Offer only relevant choices, wait for the answer and skip decisions already made. Never present the whole guide as a questionnaire. If the engineer has already specified the action and scope, proceed directly.
 
 ## 1. Inspect before changing anything
 
