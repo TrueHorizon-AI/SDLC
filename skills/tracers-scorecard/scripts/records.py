@@ -8,8 +8,8 @@ from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.3.0'
-VERSIONS = ('1.0.0', '1.1.0', '1.2.0', VERSION)
+VERSION = '1.4.0'
+VERSIONS = ('1.0.0', '1.1.0', '1.2.0', '1.3.0', VERSION)
 DECISIONS = {
     'approved':'Approved as proposed',
     'clarified':'Approved after clarification',
@@ -49,10 +49,11 @@ REVIEW_CHECKS = {
     'decision_clear': ('Decision made clear', 'The request names the behaviour, recommendation, consequence, evidence and risk the human is asked to accept for this revision.'),
     'exercised': ('Behaviour exercised', 'Evidence shows the changed workflow ran through the interface used by a person or consuming system, with an observed result.')
 }
+CRITICAL_SCOPE = obj({'purposes':dict(COUNT,minimum=1),'unrelated':COUNT})
 CANDIDATE = obj({'slot':SLUG,'declared':enum(*TIERS,'missing'),'required':enum(*TIERS),
                  'grouping':enum('coherent','mixed','fragmented','bundled'),
-                 'traceable':FLAG, **dict.fromkeys(REVIEW_CHECKS,enum('pass','fail','na'))},
-                ['declared','required','grouping','traceable',*REVIEW_CHECKS])
+                 'critical_scope':CRITICAL_SCOPE, 'traceable':FLAG, **dict.fromkeys(REVIEW_CHECKS,enum('pass','fail','na'))},
+                ['declared','required','grouping','traceable','critical_scope',*REVIEW_CHECKS])
 DATA = {
     'start':obj({'team':SLUG,'cohort':enum('baseline','current'),'process':SLUG,
                  'process_version':SLUG,'type':enum('feature','defect','maintenance','incident'),
@@ -149,6 +150,16 @@ def validate(r):
             raise ValueError('Use one entry per candidate slot')
         if any(len(u)==1 for u in units):
             raise ValueError('Omit candidates without observations')
+        for unit in units:
+            scope=unit.get('critical_scope')
+            if scope is None:
+                continue
+            if unit.get('declared')!='T3':
+                raise ValueError('Only reviews presented as T3 can record critical scope')
+            if scope['unrelated']>=scope['purposes']:
+                raise ValueError('Count at least one primary review purpose')
+            if scope['unrelated'] and unit.get('grouping')=='coherent':
+                raise ValueError('Unrelated purposes contradict coherent grouping')
     if r['kind']=='followup':
         d=r['data']
         state=d.get('stability')
@@ -230,11 +241,15 @@ METRICS = [
  ('cost','Total cost','money','mean',-1,'Economics','Blended labour, AI, infrastructure, remediation and incident cost per outcome.'),
  ('tier_recorded','Tier recorded','%','rate',1,'Routing','Every audited candidate has an explicit effective tier. Missing labels fail. Unknown records are excluded.'),
  ('tier_match','Effective tier correct','%','rate',1,'Routing','All declared tiers match independent assessment of the actual changes. Requires a label and assessment for every candidate. Read with Tier recorded.'),
+ ('tier_over','Overclassified at review','%','rate',-1,'Routing','Validated outcomes with at least one candidate above its independently assessed tier. All tiers must be known. Both directions can occur together.'),
+ ('tier_under','Underclassified at review','%','rate',-1,'Routing','Validated outcomes with at least one candidate below its independently assessed tier. All tiers must be known. Compare with escaped risk.'),
+ ('critical_extra','Unrelated purposes in T3 reviews','/item','mean',-1,'Routing','Mean count of separable purposes outside the intended scope across all reviews presented as T3 per measured outcome. Exclude necessary tests, evidence and documentation.'),
+ ('critical_share','Unrelated share of T3 reviews','%','mean',-1,'Routing','For each outcome, divide unrelated purposes by all purposes in reviews presented as T3. Average these percentages across outcomes with complete counts. Measures scope, not time.'),
  ('grouping','Correct grouping','%','rate',1,'Routing','All changes form coherent units. Separable tiers stay apart, related risk stays visible and mandatory reviews are individual.'),
  ('traceable','Review tied to revision','%','rate',1,'Routing','Every review or summary identifies the exact patch and base or commit verified. A match does not imply approval.'),
  *((key,label,'%','rate',1,'Review practice',description)
    for key,(label,description) in REVIEW_CHECKS.items()),
- ('misroute','Misclassification','%','rate',-1,'Routing','Under- or over-classified at the time of the original decision.'),
+ ('misroute','Initial misclassification','%','rate',-1,'Routing','Under- or over-classified at the time of the original decision.'),
  ('escaped','Escaped risk','%','rate',-1,'Routing','Audits finding a material risk missed before release.'),
  ('debt','Maintenance effort','min','mean',-1,'Maintenance','Minutes attributable to existing architecture during follow-up.'),
  ('exception','Architecture exceptions','%','rate',-1,'Maintenance','Sampled outcomes with a documented deviation from architecture policy.'),
@@ -248,8 +263,8 @@ METRICS = [
  ('corrective','Corrective input','/item','mean',-1,'Autonomy','Redirects after a misunderstanding or unsuitable approach.'),
  ('autonomous','No avoidable intervention','%','rate',1,'Autonomy','Share with no avoidable interruption. Required reviews still apply.'),
  ('ai_cost','AI spend','money','mean',0,'Economics','Recorded inference and tooling spend per outcome.'),
- ('over','Over-classified changes','%','rate',-1,'Routing','Share of assessed routes that were too high given what was known.'),
- ('under','Under-classification','%','rate',-1,'Routing','Share of assessed routes that were too low.'),
+ ('over','Initial overclassification','%','rate',-1,'Routing','Share of assessed routes that were too high given what was known.'),
+ ('under','Initial underclassification','%','rate',-1,'Routing','Share of assessed routes that were too low.'),
  ('ready','Time to first candidate','min','median',-1,'Verification','Elapsed minutes from acceptance to the first candidate ready for review.'),
  ('agent_review','Agent review time','min','mean',0,'Verification','Independent agent review minutes across rounds. Excludes queues and human review.'),
  ('findings','Review findings','/item','mean',0,'Verification','Distinct confirmed issues found by independent review before validation.'),
@@ -409,7 +424,18 @@ def build(records,cfg):
                         present=all(u['declared']!='missing' for u in units)
                         put('tier_recorded',present,audit)
                         if present and all('required' in u for u in units):
-                            put('tier_match',all(u['declared']==u['required'] for u in units),audit)
+                            differences=[TIERS.index(u['declared'])-TIERS.index(u['required']) for u in units]
+                            put('tier_match',not any(differences),audit)
+                            put('tier_over',max(differences)>0,audit)
+                            put('tier_under',min(differences)<0,audit)
+                        if present:
+                            critical=[u for u in units if u['declared']=='T3']
+                            if critical and all('critical_scope' in u for u in critical):
+                                scopes=[u['critical_scope'] for u in critical]
+                                extra=sum(scope['unrelated'] for scope in scopes)
+                                total=sum(scope['purposes'] for scope in scopes)
+                                put('critical_extra',extra,audit)
+                                put('critical_share',100*extra/total,audit)
                     if all('grouping' in u for u in units):
                         put('grouping',all(u['grouping']=='coherent' for u in units),audit)
                     if all('traceable' in u for u in units):

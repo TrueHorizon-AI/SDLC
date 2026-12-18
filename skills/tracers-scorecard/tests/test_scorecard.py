@@ -59,6 +59,61 @@ class Measures(unittest.TestCase):
             with self.assertRaises(ValueError):
                 score(*units)
 
+    def test_review_direction_independent_of_initial_route(self):
+        high=dict(slot='a',declared='T3',required='T2')
+        low=dict(slot='b',declared='T1',required='T3')
+        correct=dict(slot='c',declared='T2',required='T2')
+        for units,over,under in [([high,low],1,1),([correct],0,0),([high],1,0),([low],0,1)]:
+            event=clone(AUDIT,data=dict(routing='correct',candidates=units))
+            v=build([START,FINAL,event],CFG)['items'][0]['v']
+            self.assertEqual((v['tier_over'],v['tier_under']),(over,under))
+            self.assertEqual(v['tier_match'],int(not (over or under)))
+            self.assertEqual(v['misroute'],0)
+        for partial in [dict(slot='z',declared='missing'), dict(slot='z',declared='T1'),
+                        dict(slot='z',required='T2')]:
+            event=clone(AUDIT,data=dict(candidates=[high,partial]))
+            v=build([START,FINAL,event],CFG)['items'][0]['v']
+            for key in ('tier_under','tier_over','tier_match'):
+                self.assertNotIn(key,v)
+
+    def test_scope_weight_and_missing_data(self):
+        a=dict(slot='a',declared='T3',required='T2',grouping='mixed',
+               critical_scope=dict(purposes=2,unrelated=1))
+        b=dict(slot='b',declared='T3',required='T3',grouping='coherent',
+               critical_scope=dict(purposes=1,unrelated=0))
+        def rows(*units):
+            return [START,FINAL,clone(AUDIT,data=dict(candidates=list(units)))]
+        items=rows(a,b,dict(slot='c',declared='T1'))
+        single=[clone(r,work='different') for r in rows(b)]
+        stats=summary(build(items+single,CFG))[0]
+        self.assertEqual(stats['critical_extra'],(.5,2,2))
+        self.assertAlmostEqual(stats['critical_share'][0],100/6)
+        self.assertEqual(stats['critical_share'][1:],(2,2))
+        for batch in [rows(dict(slot='x',declared='T2')),rows(a,dict(slot='x',declared='T3')),
+                      rows(a,dict(slot='x',declared='missing')),rows(a,dict(slot='x',required='T3')),
+                      [START,items[-1]]]:
+            v=build(batch,CFG)['items'][0]['v']
+            for k in ('critical_extra','critical_share'):
+                self.assertNotIn(k,v)
+
+    def test_scope_validation(self):
+        a=dict(slot='a',declared='T3',critical_scope=dict(purposes=2,unrelated=1))
+        invalid=[dict(a,declared='T2'),dict(a,grouping='coherent')]
+        for total,extra in [(0,0),(1,1),(2,4),(2,-1),(2,True),(1.5,0)]:
+            invalid.append(dict(a,critical_scope=dict(purposes=total,unrelated=extra)))
+        invalid.append(dict(a,critical_scope=dict(purposes=1)))
+        for unit in invalid:
+            with self.assertRaises(ValueError):
+                build([START,FINAL,clone(AUDIT,data=dict(candidates=[unit]))],CFG)
+
+    def test_old_audit_can_measure_direction_without_scope(self):
+        unit=dict(slot='x',declared='T3',required='T2')
+        old=clone(AUDIT,version='1.3.0',data=dict(candidates=[unit]))
+        v=build([START,FINAL,old],dict(CFG,version='1.3.0'))['items'][0]['v']
+        self.assertEqual(v['tier_over'],1)
+        self.assertNotIn('critical_extra',v)
+        self.assertNotIn('critical_share',v)
+
     def test_review_practice(self):
         def measure(*units, final=True):
             audit=clone(AUDIT,data={'candidates':list(units)})

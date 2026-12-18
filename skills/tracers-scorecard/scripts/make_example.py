@@ -22,7 +22,7 @@ def generate():
             tier = [1,2,0,1,2,3,1,2][index]
             scale = tier+1
             add('start',begin,dict(team=['North','South'][(j//8+index)%2],cohort=cohort,
-                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.22'][c],
+                    process=['TeamFlow','TRACERS'][c],process_version=['2.1','1.0.27'][c],
                     type=['feature','defect','maintenance','feature','defect','incident','maintenance','feature'][index],
                     complexity=['small','small','medium','large'][tier],tier='T'+str(tier),
                     harness=['Orbit','Relay'][int(j%3==0)],model=['Quartz','Slate'][int(j%5==0)],
@@ -91,6 +91,17 @@ def generate():
                         grouping='coherent',traceable=True,planned='pass',sequenced='pass',
                         scope_match='pass',presentation='pass' if live else 'na',
                         decision_clear='pass' if live else 'na',exercised='pass'))
+                # Sample the review scope independently of the initial ticket label.
+                if tier==3 and patch['declared']=='T3':
+                    extra = int(patch['grouping']=='mixed' or j%16==5 and not c)
+                    patch['critical_scope']=dict(purposes=1+extra,unrelated=extra)
+                    if extra:
+                        patch.update(grouping='mixed',scope_match='fail')
+                    for unit in audit['candidates'][1:]:
+                        unit['critical_scope']=dict(purposes=1,unrelated=0)
+                if j==13 and len(audit['candidates'])>1:
+                    # A lower-risk prerequisite was included in the critical review process.
+                    audit['candidates'][1]['required']='T2'
                 if j%10==3:
                     del patch['exercised']
                 if j%4!=0:

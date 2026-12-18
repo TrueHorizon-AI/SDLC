@@ -1,4 +1,4 @@
-# Engineering scorecard methodology v1.3.0
+# Engineering scorecard methodology v1.4.0
 
 ## Frame the comparison before collecting
 
@@ -89,6 +89,21 @@ Include the complete candidate inventory in `audit.candidates` for a sampled out
 - **Correct grouping** — Set `grouping` to `coherent` for one independently verifiable purpose with its tests and necessary documentation. A shared T0 or T1 summary may combine related commits of the same tier with the same review requirements if identities remain clear. Keep inseparable work at its highest applicable tier. Mark `mixed` for unrelated or independently reversible scopes or mixed-tier summaries, `fragmented` for splitting that conceals cumulative risk, or `bundled` for a combined decision on multiple T2, T3 or mandatory-override candidates. Use the most consequential reason and link other findings. Apply the team's equivalent policy when available.
 - **Review tied to revision** — Set `traceable` to true only when the review or summary identifies the actual commit or exact base and patch verified. Check for changed scope or stale review after edits. An immutable equivalent is sufficient. Use false for a confirmed mismatch or absent link in a complete record. A link establishes identity only. It cannot establish owner approval or comprehension.
 
+### Review tier and critical scope
+
+Judge each candidate on the policy and evidence available at the chosen review point. Identify the behaviour it introduces, changes or controls and any critical consequence of combining it with other work. For T3, check the stated failure, harm, responsible implementation and decisive evidence or binding policy floor. Using an existing service or processing already authorised data is insufficient on its own. Check whether actual access, disclosure, retention, integrity or protection changed. An independent assessment can find a lower tier while the live review remains mandatory. An audit never grants permission to downgrade work.
+
+**Overclassified at review** is the percentage of fully assessed outcomes where at least one declared tier exceeds the required tier. **Underclassified at review** uses the same denominator and flags any lower declaration. Both flags can apply to one outcome. Neither cancels the other. Require a known T0–T3 declaration and independent tier for every candidate, just as for tier accuracy. Distinguish these measures from initial task routing. A justified change after discovery can coexist with a correct initial decision. Exclude unknowns and compare like samples, including lower tiers. Never optimise for a target tier mix.
+
+**Unrelated work in T3 reviews.** For each candidate actually presented as T3, include an optional `critical_scope` object with two counts. Use the declared tier because it determined what the reviewer saw, even if the audit assigns a lower tier.
+
+- `purposes` counts distinct change objectives in that candidate, including its primary objective. Count an objective once with all its necessary tests, documentation, safeguards and inseparable supporting edits. File count, lines changed, reviewers and repeated review rounds do not establish separate purposes.
+- `unrelated` counts objectives a reviewer could independently decline, verify and reverse without affecting the intended change. Record zero only after checking. If uncertain, omit the object. The count must be smaller than `purposes`. A positive count precludes coherent grouping. A correctly classified T3 can carry unrelated work, and an overclassified T3 can have a single coherent purpose.
+
+For example, an access rule, its denial tests and an independent colour preference yield `{"slot":"access","declared":"T3","required":"T3","grouping":"mixed","critical_scope":{"purposes":2,"unrelated":1}}`. If a second T3 review on that outcome contains one necessary purpose and no extras, the outcome scores one extra and 33.33% unrelated scope.
+
+For each validated outcome, sum unrelated purposes across its T3 candidates and divide by total T3 purposes for the percentage. Report the mean count and mean percentage across eligible outcomes, with equal weight per outcome. Require all declared tiers, at least one T3 and complete counts for every declared T3. Omit incomplete outcomes from these two metrics only. Older audits can supply tier comparisons without supplying scope counts. This measures review scope. Use active review minutes to measure effort. Read trends alongside coverage, missed risk and defects before changing controls.
+
 ### Review practice
 
 Choose a consistent sampling point before inspecting results. For first-request audits, preserve the original planned sequence, requests and diffs by reference. Assess work as first presented, including a bundled request subsequently split for recovery. Link the correction separately. Never combine the original bundle and replacement candidates as extra attempts in the same inventory. Compare like policies and checkpoints. A workflow need not use TRACERS terminology.
@@ -112,7 +127,7 @@ For example, a new summary API and an independently reversible save notification
 
 ## Storage and reconciliation
 
-The v1.3.0 reader accepts v1.0.0, v1.1.0 and v1.2.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.3.0 events in a shared store. Do not rewrite historical inputs.
+The v1.4.0 reader accepts v1.0.0, v1.1.0, v1.2.0 and v1.3.0 records and configurations. Older records leave new observations unknown. Upgrade readers before publishing v1.4.0 events in a shared store. Do not rewrite historical inputs.
 
 Each event occupies `records/YYYY/MM/<uuid>.json`. A project and work pair has one start, validation, evaluation, follow-up and audit slot plus any number of unique contribution slots. Coordinate the outcome owner and stable slot names before branching. Use random IDs for new evidence. Keep the same UUID on replay. Commit only approved configuration and individual event files. Each branch can add records independently. Merge normally and regenerate locally from the union.
 

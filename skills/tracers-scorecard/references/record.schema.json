@@ -139,7 +139,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -304,7 +305,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -392,7 +394,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -511,7 +514,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -645,7 +649,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -695,6 +700,26 @@
               "items": {
                 "additionalProperties": false,
                 "properties": {
+                  "critical_scope": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "purposes": {
+                        "maximum": 1000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "unrelated": {
+                        "maximum": 1000000000,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "purposes",
+                      "unrelated"
+                    ],
+                    "type": "object"
+                  },
                   "decision_clear": {
                     "enum": [
                       "pass",
@@ -856,7 +881,8 @@
             "1.0.0",
             "1.1.0",
             "1.2.0",
-            "1.3.0"
+            "1.3.0",
+            "1.4.0"
           ],
           "type": "string"
         },
@@ -879,5 +905,5 @@
       "type": "object"
     }
   ],
-  "title": "TRACERS Scorecard 1.3.0"
+  "title": "TRACERS Scorecard 1.4.0"
 }

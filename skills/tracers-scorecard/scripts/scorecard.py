@@ -57,6 +57,8 @@ def render(data, out, demo=False):
         lines.append('| '+' | '.join([name+' ('+(data['currency'] if unit=='money' else unit)+')',stat,*cells])+' |')
     lines.extend(['','Check unresolved share and coverage alongside time to stability. Each median uses its own measured sample.',
                   'Review practice counts a validated outcome once when all applicable candidates are assessed. All must pass for success. Unknown or wholly inapplicable outcomes are excluded.',
+                  'Review overclassification and underclassification flag any candidate error in each direction. Both can occur in one outcome. Initial routing is separate.',
+                  'T3 scope counts unrelated purposes per outcome and averages each outcome’s unrelated percentage. Only complete T3 samples qualify. Read both alongside escaped risk.',
                   'Human decisions count each person’s completed checkpoint once. Unnecessary referrals can overlap the five primary outcomes.'])
     write(out/'scorecard.html',template.replace('__DATA__',encoded))
     write(out/'summary.md','\n'.join(lines)+'\n')

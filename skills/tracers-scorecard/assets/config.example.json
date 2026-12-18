@@ -2,6 +2,6 @@
   "currency": "USD",
   "min_sample": 10,
   "mode": "personal",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "window_days": 14
 }
