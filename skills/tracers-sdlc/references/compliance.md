@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.25
+# Verifiable Git compliance · v1.0.26
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 

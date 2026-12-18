@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.25) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.26) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -67,7 +67,7 @@ A local fix becomes a design decision when the server sends one page at a time.
 - **Release** — Check authority and rollback readiness. Use approved recovery procedures and track deferred checks.
 - **Steward** — Verify outcomes. Preserve decisions in tickets, commits or pull requests so others can resume without the chat.
 
-**How the agent keeps tickets useful.** With permission, it updates the tracker’s native checklist as outcomes are verified, keeps decisions and dependencies in concise implementation notes, and links to engineering evidence. Reviews stay in the coding session. Comments flag decisions, material changes, risks, blockers or a handoff ready for acceptance. If native progress cannot be saved, the agent flags the gap once and keeps checkboxes out of the description.
+**How the agent keeps tickets useful.** The agent checks all tracker integrations authorised for the project. A supplementary integration can update a native checklist even when the primary connector only reads it. With permission, the agent updates the checklist as outcomes are verified, keeps decisions and dependencies in concise implementation notes, and links to engineering evidence. Reviews stay in the coding session. Comments flag decisions, material changes, risks, blockers or a handoff ready for acceptance. If native progress cannot be saved, the agent flags the gap once and keeps checkboxes out of the description.
 
 **How project rules fit.** Keep the project’s coding, testing and reporting conventions alongside TRACERS. Apply stricter compatible controls. A branch review or technical verdict cannot replace a required per-commit decision. If rules genuinely conflict, the agent flags both and pauses the affected action.
 

@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.25
+# TRACERS coding loop v1.0.26
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -76,6 +76,8 @@ Ask once during coding skill setup how to handle local Git commits. Remember the
 **Find the work item.** At the start of a new task, check the conversation, branch name, repository links and available project tools for the team’s backlog. If the reference is missing and access permits, search the relevant project by branch or feature terms. Verify the match before linking work. Read the relevant requirements, acceptance criteria, discussion, dependencies and decisions where accessible. Follow relevant parent features, linked bugs and earlier tickets for rationale that may exist only there.
 
 **Ask once.** If no reference is available and the user has not ruled out a ticket, include a brief invitation in the first update. “Let me know if there’s a relevant backlog ticket I should read. I’ll continue with the context available.” Use the request as the work item. Do not repeat the prompt for the same task across slices, commits or follow-ups. If a ticket arrives later, reconcile it with the plan.
+
+**Check available integrations.** For a linked ticket, check all tracker integrations available to the project for the operations you need. A primary connector may read tasks while a supplementary integration manages native checklists. Inspect tool descriptions without sending ticket data. Before using another integration, confirm it is authorised for the same workspace and ticket. Tool availability grants no additional permissions.
 
 **Agree on updates.** Reading a ticket grants no write permission. If a ticket is linked, updates are possible and permission is unclear, ask once without blocking other work. “May I maintain the implementation notes and native checklist on this ticket, and comment when there’s a significant finding, decision, blocker or delivery update?” Once authorised, maintain it within scope without repeated requests. Respect refusals. Use only authorised records for updates. Raise missing information only when it affects a decision or required control.
 
@@ -173,7 +175,7 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 **Update quietly.** Match existing items before adding any. Preserve human edits, assignments and unrelated items. Mark an outcome complete only when verified. Reopen it if its evidence fails. Read back the items, states and completion count after changes. Report any discrepancy to the operator. Skip unchanged writes and routine progress comments.
 
-**If checklist access is limited.** Check for native write support before updating. If the connector lacks it, try an authorised tracker API or UI. If unavailable, use a team-approved progress field where possible. Otherwise keep proposed milestones in the coding session. Tell the operator once what could not be saved. Never simulate a checklist in the description or comments, or create subtasks without permission.
+**If checklist access is limited.** If no authorised integration supports the required checklist operation, try an approved tracker API or UI within the same permissions. If the result of a write is uncertain, read back the current state before retrying through any route. If no authorised route is available, use a team-approved progress field where possible. Otherwise keep proposed milestones in the coding session. Tell the operator once what could not be saved. Never simulate a checklist in the description or comments, or create subtasks without permission.
 
 **Existing inline checklists.** Migrate only with permission. Preserve wording and completion state. Verify the native items before removing any authorised, agent-written duplicates. Leave human content intact.
 
