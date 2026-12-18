@@ -2,7 +2,7 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.23) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.24) guides the agent to handle routine work independently and explain key trade-offs before committing.
 
 ## Set up your coding agent
 
@@ -14,6 +14,18 @@ Follow https://github.com/TrueHorizon-AI/SDLC/blob/main/SETUP.md
 ```
 
 The agent checks what’s installed first. You can **install the SDLC now**, **measure your current workflow first**, **preview a review without installing**, or **add just the scorecard**. Tracking is opt-in for each engineer.
+
+### How should the agent handle local commits?
+
+Coding skill setup [asks once](./SETUP.md#choose-how-to-handle-local-commits) and remembers your choice in this clone.
+
+| Mode | What happens after verification and required review |
+| --- | --- |
+| **Commit as I go** (recommended) | Commit T0/T1 locally when cleared. At T2/T3 or a mandatory live review, your approval triggers the exact local commit. The agent verifies it, reports the SHA and moves on. |
+| **Stage for me** | Leave one change in your IDE’s Staged Changes and wait for you to commit it. |
+| **Leave changes unstaged** | Keep the index untouched. You handle staging and committing. |
+
+Say “Stage for me on this task” for a one-off override or “Remember Stage for me for this clone” to change the default. The setting stays in local Git config (`tracers.commitMode`) and applies to linked worktrees. Pushing, merging and deployment require separate authority.
 
 ## Update installed skills
 
@@ -39,7 +51,7 @@ The agent [checks what’s installed](./REMOVE.md) and asks once before deleting
 
 Give the agent the task, any ticket reference and the actions it may take. Open the [HTML standard](./index.html) locally for the full review rules.
 
-> Follow TRACERS. Sort invoices by date. Run the checks and stage the change for review. Leave the commit to me.
+> Follow TRACERS. Sort invoices by date. Run the checks. For this task, stage the change for me to commit.
 
 A local fix becomes a design decision when the server sends one page at a time.
 
@@ -74,7 +86,7 @@ A local fix becomes a design decision when the server sends one page at a time.
 
 > **T2 · Human code review required · Paused · A7.** Maya, please review the timeout fallback in `orders.ts` lines 42–48 and its tests. Both clients kept orders visible without the optional label and still surfaced order errors. After inspecting the code, do you approve that implementation in A7?
 
-Review **Staged Changes** for one intended commit. The agent asks once if staging permission is unclear. If staging is unsafe, unavailable or outside scope, expect a **patch only** explanation, location, base and revision. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
+Review one intended commit at a time in **Staged Changes** when staging is enabled. If staging is unsafe, unavailable or outside scope, expect a **patch only** explanation, location, base and revision. Changes to the base, diff or risk require fresh checks and approvals. Urgency never lowers the tier. See section 07 of the standard for exceptions.
 
 The optional [Git compliance checker](./skills/tracers-sdlc/references/compliance.md) validates the plan, runs checks against the staged tree and matches review evidence to the resulting commit. The coding skill works without Python. The checker needs Git and Python 3.9+. Without a local checker, use the configured runner or disclose manual checks when automation is optional. A mandatory CI or harness gate still has to pass.
 

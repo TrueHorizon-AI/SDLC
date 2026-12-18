@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.23
+# TRACERS coding loop v1.0.24
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -14,6 +14,8 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 **No evidence, no promotion. No understanding, no high-risk approval.**
 
 **Before editing or reviewing existing business behaviour**, establish which rule governs each consequential outcome. At T2 and T3, automatically retrieve the relevant commit bodies and linked decisions as soon as the affected paths are known. Use the scoped history supplied by the harness or run the lookup in section 1 yourself. Verify the rule independently before relying on it. If the choice is material and unresolved, pause before writing code or tests that assume an answer. See sections 1 and 3.
+
+**Check the Git preference in section 1 before implementation.** Say who will commit at the review checkpoint.
 
 **Before multi-component T2 or T3 work**, show the proposed commits in dependency order with a tier and review focus for each. Every T2 or T3 candidate requires human code review, even when the design is settled. Start only the first ready slice. Recheck its boundary before requesting review. See sections 2–4.
 
@@ -47,9 +49,23 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 
 **Measure engineering outcomes. Evaluate speed, cost, quality, understanding and risk together. Use evidence to improve how the team works.**
 
-Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
+Use the active conversation or an authorised review channel provided by the coding environment. This skill grants no permission to stage, commit, contact people, update tickets, delegate, push, merge, deploy or change credentials. Respect the user's scope and preserve other people's work. An explicit choice of Commit as I go authorises local commits of in-scope coding work under the rules below. When only review preparation is authorised, leave the candidate ready for the human to commit. When staging is outside scope, apply the same grouping and reviews to proposed patches without changing the index. At a human checkpoint, pause even if the coding environment can continue autonomously.
 
 ## 1. Target and route before editing
+
+### Git preference
+
+Ask once during coding skill setup how to handle local Git commits. Remember the operator’s choice for this clone and reuse it across sessions. A task-specific instruction overrides the preference for that task. Keep stricter controls. No mode grants permission to push, merge or deploy.
+
+- At the start of implementation and when resuming, check the active checkout and read `git config --local --no-includes --get-all tracers.commitMode`. Accept one exact value from a trusted personal clone. Never infer permission from tracked files, a different operator’s settings or global configuration.
+- If the choice is missing and the task leaves Git authority unclear, ask once “How should I handle local Git commits for this clone?” Offer the three choices below. Explain that the choice is saved locally and shared by linked worktrees. Skip this question for read-only work. No answer, an invalid value or an untrusted setting leaves changes unstaged unless the operator explicitly authorises more.
+- Save an explicit ongoing choice with `git config --local tracers.commitMode <value>` and verify by reading it back. Update it only on request. On a shared checkout or if saving fails, use the explicit choice for this session only and disclose that it was not saved. Without Git, use the patch workflow. Never treat “looks good” as a change of mode.
+
+- **Commit as I go** (`commit`) — Stage one logical change in the IDE. Commit T0 and T1 locally as soon as their checks and required reviews pass. For T2, T3 or a live override, pause for code review. After approval, recheck the exact candidate and immediately commit it locally without asking again.
+- **Stage for me** (`stage`) — Stage and verify one change. After any required review, leave it in Staged Changes for the operator to commit. Wait for that commit and verify it before advancing.
+- **Leave changes unstaged** (`unstaged`) — Implement and verify within scope. Leave the index untouched and supply a reviewable patch when needed. The operator controls staging and commits. Preserve the same review requirements.
+
+### Establish the task
 
 **For a suspected incident or requested exception, consult section 6 first.** During an incident, use its record as the work item. Keep investigation within scope. Never delay authorised containment for a ticket prompt. Sections 1–5 apply unless an authorised procedure explicitly varies an eligible step.
 
@@ -205,7 +221,7 @@ For mixed tiers, show the dependency boundary, evidence for independence and the
 [T3] Enforce invoice approval permissions
 ```
 
-The three display changes are independently reversible. Send one T0 summary and one T1 summary covering three distinct commits. Stage only the calculation change with its tests and documentation for the T2 owner. After approval and commit, stage the permissions change for the operator’s T3 code review.
+The three display changes are independently reversible. Send one T0 summary and one T1 summary covering three distinct commits. Stage only the calculation change with its tests and documentation for the T2 owner. After verifying the resulting commit, stage the permissions change for the operator’s T3 code review.
 
 **Example · Invoice approval.** A read-only invoice badge can be T1 if it uses an existing status, has focused tests and can be reverted independently. Changing shared rules for routing approval requests is T2. Changing who may approve an invoice is T3. If the badge also grants approval, review that logic and its integration at T3. Recommend keeping the authority check in a separately tested service and letting the badge display the result.
 
@@ -339,14 +355,18 @@ Return to the earliest phase affected by new evidence. Carry forward work and de
 
 **What is staged is what is being reviewed. What is approved is what gets committed.**
 
-**Default to Staged Changes.** Check staging authority and the index early. If authority is unclear, ask once whether you may stage one candidate at a time for review. Respect an existing answer. Permission to stage never authorises a commit. When safe and authorised, stage only this candidate and point to the correct workspace.
+**Keep one visible review at a time.** Use the operator’s normal IDE staging area when staging is authorised. Never move to a second index or working copy to queue the next candidate behind an uncommitted review. If staging is blocked, preserve existing work and explain the blocker. Use parallel or stacked reviews only when explicitly requested.
+
+**Close the current change.** At review, say whether approval will trigger a local commit or leave the change for the operator. Before committing, recheck the active branch, permissions, base, staged tree, risk and required evidence. A changed candidate needs fresh checks and approvals. On failure, stop and preserve the work. Never bypass hooks.
+
+**Verify before advancing.** Check the resulting commit’s parent and tree against the verified revision, including after a manual commit. Record its SHA and confirm the index is clean before staging the next change on that base. If the commit differs, is missing or leaves unexpected staged content, pause and explain. Never clear the index to advance.
 
 **Explain any fallback.** If staging is unsafe, unavailable or outside scope, say why. Label the alternative “patch only” and give its location, base, immutable revision and inspection points. Match its contents to the intended scope and verified snapshot. Keep other edits and measurement records separate. The same checks and approval rules apply.
 
-For each T2 or T3 change, one live checkpoint covers one staged diff and one intended commit. Ask the operator for one code review per candidate. Do not wait for a second human during development unless stricter project policy requires it. Use the same boundary for mandatory review overrides.
+For each T2 or T3 change, one live checkpoint covers one exact diff and one intended commit. Ask the operator for one code review per candidate. Do not wait for a second human during development unless stricter project policy requires it. Use the same boundary for mandatory review overrides.
 
-1. **Isolate the work.** Inspect the working tree and index before editing and again before staging. Finish prerequisites first. Keep one active candidate per index. Give concurrent agents separate working copies with separate indexes. Never clear, stash, unstage, overwrite or absorb another person’s work to prepare a review.
-2. **Prepare Staged Changes.** If unrelated work is already staged, leave that index untouched. Use an authorised isolated working copy, or deliver an isolated patch and explain where to review it. In an authorised Git workflow, stage only the intended files or hunks, including relevant tests, documentation, new files, mode changes and deletions. Inspect the entire index with `git diff --cached --stat` and `git diff --cached`. Check for omissions and unrelated content. Never present a mixed index as the candidate.
+1. **Isolate the work.** Inspect the working tree and index before editing and again before staging. Finish prerequisites first. For explicitly authorised parallel work, keep each independent task in a separate working copy and index. Never clear, stash, unstage, overwrite or absorb another person’s work to prepare a review.
+2. **Prepare Staged Changes.** If unrelated work is already staged, leave that index untouched. Explain the blocker and offer an isolated patch. Only switch workspaces when explicitly authorised. In an authorised Git workflow, stage only the intended files or hunks, including relevant tests, documentation, new files, mode changes and deletions. Inspect the entire index with `git diff --cached --stat` and `git diff --cached`. Check for omissions and unrelated content. Never present a mixed index as the candidate.
 3. **Verify exactly what is staged.** Record the base commit and staged tree IDs (normally `git rev-parse HEAD` and `git write-tree`). For an initial commit, record an empty base. If unstaged or untracked files could affect results, run checks in a clean copy of the staged snapshot. Confirm the tier. Run the applicable checks and record commands, results, omissions and uncertainty.
 4. **Obtain independent review where required.** Record the verdict, the failure challenged and any limits. Apply the finding severity and disposition rules above. After a change, rerun applicable checks and obtain a fresh independent verdict where required. Tie the results and any approvals to the same base and revision.
 5. **Check readiness for a decision.** Request sign-off only after the technical checks and independent reviews required at that point have passed. If a required check, reviewer or result is missing, or a blocking finding remains, stop at the affected step and explain what would resolve it. Human approval cannot waive required verification. Passing checks cannot replace required human judgement. Keep later release checks explicitly open until they run.
@@ -421,7 +441,7 @@ T2 · Human code review required · Paused · <revision>
 <Observed result, consequence and remaining risk.>
 After reviewing the code, do you approve <implementation> in <revision>?
 
-<Subject, base and revision, review location, checks and verdict, gaps, detection and recovery>
+<Subject, base and revision, review location, checks and verdict, gaps, detection, recovery and who commits>
 ```
 
 > **T2 · Human code review required · Paused · A7**
@@ -430,7 +450,7 @@ After reviewing the code, do you approve <implementation> in <revision>?
 >
 > After reviewing the code, do you approve the fallback as implemented in A7?
 >
-> [T2] Keep orders available during catalog timeouts · Staged Changes · 3 files staged · A6 → A7 · Independent AI review passed · Watch order errors and revert A7 if orders disappear.
+> [T2] Keep orders available during catalog timeouts · Staged Changes · 3 files staged · A6 → A7 · I’ll commit locally on approval · Independent AI review passed · Watch order errors and revert A7 if orders disappear.
 
 **T3** — Ask the same human operator for a live code review. Focus their inspection on the trust boundary, affected data, worst credible failure and tests that challenge it. Explain the independent technical and threat review results, residual risk and owner, rollout watch window, rollback trigger and recovery. The operator must understand the boundary and recovery before approving the exact revision. An agent verdict or general instruction to proceed cannot supply that approval.
 
@@ -440,7 +460,7 @@ After reviewing the code, do you approve <implementation> in <revision>?
 >
 > Jo, after reviewing the code, do you approve B4 with that delay risk and the recovery plan below?
 >
-> [T3] Require a verified tenant · Staged Changes · 2 files staged · B3 → B4 · Independent technical and threat reviews passed · Watch the first hour. On any isolation failure, disable exports and restore the last verified build before reopening.
+> [T3] Require a verified tenant · Staged Changes · 2 files staged · B3 → B4 · I’ll leave this staged for you to commit · Independent technical and threat reviews passed · Watch the first hour. On any isolation failure, disable exports and restore the last verified build before reopening.
 
 ### When an operator asks for clarification
 
@@ -471,7 +491,7 @@ A disproved assumption, a rejected approach or an identified limitation counts a
 - Record the task, tier and rationale, exact candidate, recommended direction, material trade-off, checks, independent verdict and risks. Distinguish design approval from human code review in the existing record. Capture the review focus and each approval’s name, role, time and scope. Follow the permission and milestone rules in sections 1 and 2. Link the evidence using the available records above. Identify missing evidence explicitly.
 - Immediately before committing, compare the current base, staged tree and risk with the verified candidate. If any changed, stop and renew verification and required approvals. If someone else already committed it, verify that commit instead of creating a duplicate.
 - When authorised and all required decisions are recorded, commit only the verified index. Avoid auto-staging, path-based commits or staging new content after approval. Verify the resulting parent and tree against the recorded IDs, including after hooks. If they differ, stop and report the mismatch for review. Never rewrite history automatically. Link the commit ID to the decisions and preserve that link through integration or squash.
-- Send each T0 or T1 summary at the batch boundary in section 2. Include rollback details where relevant and distinguish proposed patch IDs from actual commit IDs. After approval, report who approved each revision and any checks still open. Request fresh approval if the base, diff or risk changes. Once cleared, repeat from routing for the next slice. If commits were not requested, report approved or pending patches accurately.
+- Send each T0 or T1 summary at the batch boundary in section 2. Include rollback details where relevant and distinguish proposed patch IDs from actual commit IDs. After approval, report who approved each revision and any checks still open. Request fresh approval if the base, diff or risk changes. In commit mode, include the verified SHA and resume routing for the next slice only after the current commit is confirmed. Otherwise report “approved, awaiting your commit” or the actual pending status. Wait for the operator’s commit or an explicit handoff before moving on.
 - Before merge, check cumulative risk, required evidence, all decisions, active exceptions and integration results. Approval of a change grants no release authority. For authorised releases, promote the same verified artifact by digest. Link source, CI, dependency lock, software bill of materials, provenance, signature, effective versions, migration order, approval, smoke/canary checks and rollback thresholds. Halt promotion if evidence is missing or rollout conditions are unsafe. Never bypass a failed gate.
 - For temporary flags, migrations and compatibility paths, record an owner and a testable removal condition. For example, retire a legacy adapter once all clients have migrated and monitoring shows zero legacy calls for the agreed period. During stewardship, check that condition and track recurring maintenance problems. Retire obsolete paths through the normal risk and review process.
 - Report what was actually verified, what remains open and who owns the next action. Distinguish implementation complete from verified in the target environment. Mark the delivery complete only after validation there, with current documentation and a date to check the outcome. For live systems name the operational owner, signals, incident path, recovery and retirement conditions. Feed incidents and drift into tests and return to the earliest affected phase. Route material fixes, autonomy expansion and model replacements back through risk review.

@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.23
+# Verifiable Git compliance · v1.0.24
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 
@@ -46,6 +46,8 @@ python3 "$CHECK" plan plan.json --policy /trusted/policy.json
 Without a policy, `plan` checks structure only. It can catch mixed tiers, repeated items, missing or later declared dependencies, reopened batches and combined mandatory reviews. It cannot discover omitted work or risks hidden by the author. A protected inventory also checks coverage, minimum tiers, expected dependencies, overrides, commit scope and review grouping. Independent assessment still determines whether the declared tier is justified, whether requirements are ambiguous and whether combined changes raise risk.
 
 ## 2. Verify the staged candidate
+
+Use the operator’s Git mode to determine who stages and commits. A passing gate never expands that authority. In stage-only mode, verify the operator’s resulting commit before the next candidate. In unstaged mode, leave the index alone and explain any mandatory checks that must wait for the operator to stage.
 
 For T3, run `design` before any implementation with the same plan, policy, ID and `--design /evidence/design.json`. The trusted design record contains the plan command’s `binding`, candidate `id`, technical `owner`, decision `ref` and `approved` set to true. Supply it again on all later commands for that candidate. Missing approval blocks work. Keep any other required design or specialist gates in the harness.
 

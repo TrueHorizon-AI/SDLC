@@ -8,7 +8,7 @@ Use this guide in the engineer’s target project for installation or updates. *
 
 - Read the target project’s instructions and measurement policy. Identify the active harness and check for installed skills, version numbers, local edits, project references and any team scorecard. Only ask which harness to use if the destination is unclear.
 - Resolve `main` at [TrueHorizon-AI/SDLC](https://github.com/TrueHorizon-AI/SDLC) or the engineer’s approved revision to one commit SHA. Use that revision for this guide and all source files. If the source is unavailable, use a verified local copy or request the missing source. Never guess the installation contents.
-- Keep stricter controls and local customisations. Limit changes to the chosen project and authorised scorecard storage. Leave changes unstaged. Skip global harness settings, hooks, CI, commits and pushes.
+- Keep stricter controls and local customisations. Limit changes to the chosen project and authorised scorecard storage. Keep installation and upgrade edits unstaged in every Git mode. Preserve any existing index. Skip global settings, hooks, CI, commits and pushes.
 - **Update request?** Go straight to [Update installed skills](#update-installed-skills). Skip installation and enrolment questions.
 
 ## 2. Choose the starting point
@@ -30,7 +30,7 @@ If a skill is already installed, start with what you found instead. Never reinst
 
 | Choice | Next step |
 | --- | --- |
-| Install now | [Install the coding skill](#install-the-selected-skills). If measurement is undecided, offer the optional scorecard below. |
+| Install now | [Install the coding skill](#install-the-selected-skills). [Choose how to handle local commits](#choose-how-to-handle-local-commits), then offer the optional scorecard if undecided. |
 | Measure first | Set up only the scorecard. Leave the coding workflow unchanged and follow [Measure before adoption](#measure-before-adoption). |
 | Preview | Read the coding skill from the source. Walk through a typo and a shared API change, showing the message the owner would receive. Use hypothetical examples only. Make no changes, collect no data and stop after the preview unless asked to continue. |
 | Scorecard only | Leave the coding skill and its configuration untouched. Offer the relevant storage choices. |
@@ -79,11 +79,31 @@ When installing the [coding skill](./skills/tracers-sdlc/), check how existing r
 
 > Apply TRACERS to implementation and review alongside project rules. Keep its per-commit planning, verification and approval requirements and any stricter local controls. A final technical review cannot replace a required live decision. If rules conflict, flag both and pause the affected step.
 
+## Choose how to handle local commits
+
+When installing the coding skill, including after a baseline, check for an existing choice before asking. Do the same on the first coding skill update from a version without this setting. Skip this step for previews, baseline collection, scorecard-only work and projects without Git.
+
+In the target repository run `git config --local --no-includes --get-all tracers.commitMode`. Reuse exactly one valid value from the operator’s trusted personal clone. Multiple or unrecognised values confer no authority. If unset, ask once unless the operator already supplied a preference. Treat a single-task instruction as temporary. Do not infer a standing preference from an earlier commit or approval.
+
+> How should I handle local Git commits? I’ll remember your choice in this clone, including linked worktrees.
+>
+> 1. **Commit as I go** (recommended) — Commit routine changes after required checks and reviews. For T2, T3 or a mandatory live review, recheck the reviewed revision and commit it locally on approval.
+> 2. **Stage for me** — Leave each verified change in Staged Changes and wait for you to commit.
+> 3. **Leave changes unstaged** — Verify the work and leave staging and committing to you.
+>
+> No option authorises a push, merge or deployment.
+
+Save the chosen value with `git config --local tracers.commitMode <value>`, replacing the placeholder with exactly `commit`, `stage` or `unstaged` for options 1, 2 or 3 respectively. Read it back and report the effective mode. Never save a default on silence. For missing or invalid consent, leave changes unstaged. If the checkout is shared by different users or writing fails, keep only the explicit session choice and explain that it was not saved. Never write this preference into tracked project instructions, global Git settings or scorecard data.
+
+Keep the existing choice on subsequent updates. For manual installs, follow the same steps or ask the agent to remember your preferred mode on first use. Change it only when the operator requests a new default. A narrower task instruction applies immediately without changing the stored choice. Preserve all tier checks and stricter local rules. If a review is already pending, preserve it and confirm its base, scope and evidence before resuming. Setup itself never commits it.
+
 ## Update installed skills
 
 Update only the requested project skills, defaulting to all installed TRACERS skills. Skip missing or identical skills. Compare each installed folder with its source at the resolved SHA, including scripts, references and assets. Use the previous source revision where available to distinguish upstream changes from local edits.
 
 Apply compatible changes in place. Preserve local additions, project rules and any customisations. Ask before overwriting anything you cannot reconcile safely. Preserve scorecard settings, pause state and historical records. Never reinitialise storage, enrol users or change tracking mode during an update. If migration is required, pause that update and explain the next step before touching data.
+
+For a coding skill upgrade, [check the Git preference](#choose-how-to-handle-local-commits) before finishing. Leave the setting alone on a scorecard-only update.
 
 ## Verify and finish
 
@@ -91,6 +111,6 @@ Check selected files and links against the pinned source. Report the installed v
 
 The engineer can verify activation in a fresh session with this prompt.
 
-> Show the local path and version of each installed TRACERS skill. For the SDLC, explain how you would handle a typo and a public API change. For the scorecard, report storage mode and pause state. Make no changes.
+> Show the local path and version of each installed TRACERS skill. For the SDLC, report the saved Git mode and explain who would commit a typo and a public API change after review. For the scorecard, report storage mode and pause state. Make no changes.
 
 Expect a T0 summary for a simple typo and at least T2 with independent review and live owner approval before committing a public API change. Installing skills alone does not provision reviewers or enforce Git checks.
