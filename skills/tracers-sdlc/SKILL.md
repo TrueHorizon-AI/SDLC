@@ -3,7 +3,7 @@ name: tracers-sdlc
 description: Use the TRACERS software development lifecycle for implementation, code review, commit preparation, incident response, policy exceptions and authorised releases in repositories that adopt this skill. Plan by risk, maintain linked tickets when authorised, group low-risk changes by tier and pause for live human review of each material or critical change before committing. Skip general discussion and routine read-only exploration.
 ---
 
-# TRACERS coding loop v1.0.26
+# TRACERS coding loop v1.0.27
 
 This standalone skill implements the coding workflow from TrueHorizon’s Agentic Software Development Lifecycle (SDLC) Standard. Apply the rules below alongside any stricter project controls. If a project policy conflicts with these rules, raise the conflict before taking the affected action.
 
@@ -26,6 +26,10 @@ A *slice* is one coherent change that can be verified on its own. A *candidate* 
 **Minimise the cognitive cost of human review without diminishing its depth or rigour.**
 
 **Apply the minimum sufficient process to achieve the required level of confidence. Reuse valid evidence and spend additional effort where uncertainty remains.**
+
+**Classify the risk introduced by the change. The importance of the surrounding system alone does not determine the tier.**
+
+**Apply critical controls at the points where critical outcomes are determined. Preserve the ability to develop and review surrounding functionality independently.**
 
 **Preserve user intent across delays, failures, retries and competing operations. Protect work in progress and make the result of each action clear.**
 
@@ -116,7 +120,11 @@ Ask once during coding skill setup how to handle local Git commits. Remember the
 
 Before design, assess the proposed change and related work together. Classify each slice by its role in that outcome. Check the rules from T3 down to T0. The highest matching tier wins for that slice. Apply any higher minimum set by policy or an accountable reviewer.
 
-1. **T3 · Critical.** Does the change alter authentication, privileged access, tenant isolation, money movement, regulated data handling or supply-chain trust? Does it expose sensitive data, enable new autonomous side effects, destroy data or create an irreversible outcome? Any one of these sets T3.
+**Trace the effect.** Identify what the change introduces, alters, removes or controls. Follow the path through its callers, dependencies and failure modes. A change that uses an existing critical capability can qualify for a lower tier when it preserves the contract, cannot bypass its safeguards and can be tested and reversed independently. Check the integration separately.
+
+**Trace sensitive information.** Compare who can access which information, for what purpose, where it goes, how long it persists and what protects its integrity. Include derived values, caches, logs and error paths. Working with already authorised data under unchanged safeguards does not, by itself, set T3. Reordering the same authorised values locally can stay bounded. Sending those values to a new audience, changing regulated handling or weakening access controls is T3. Apply stricter policy and review overrides independently.
+
+1. **T3 · Critical.** Does the change alter authentication, privileged access, tenant isolation, money movement, regulated data handling or supply-chain trust? Does it expose sensitive data, change a critical safeguard, enable new autonomous side effects, destroy data or create an irreversible outcome? Any one of these sets T3.
 2. **T2 · Material.** Does it change shared business logic, a public API or another shared contract, an architectural boundary, or the model, prompt or retrieval corpus of an operational agent? Does it add a dependency? Any one sets at least T2, even if backward compatible, well tested or easy to revert.
 3. **T1 · Bounded and reversible.** Use T1 only for a behavior change that stays within an existing contract, affects known local paths, has focused tests and can be safely reversed. All four conditions must hold.
 4. **T0 · Mechanical.** Can the diff and an automated check demonstrate that behavior is unchanged? Only then use T0. A small diff or a formatting label alone is insufficient.
@@ -126,6 +134,10 @@ Before design, assess the proposed change and related work together. Classify ea
 **Check for mandatory human review.** Check every review override listed below, even at T0 or T1. Isolate the affected change from any batch. A trigger requires human review even when it does not raise the tier.
 
 **Keep a short decision record.** Record the effective tier, decisive rule and evidence, affected scope, data sensitivity, reversibility, open questions, overrides, required reviewers and the action expected from each. Recheck against the actual diff before committing and the combined change before merging. Update the record when facts change. Related T0 or T1 changes with the same rationale can share a record within their tier. Give every T2 and T3 candidate its own record.
+
+**Justify every T3.** In the existing decision record, name the specific failure, who or what could be harmed, and the code, configuration or interaction that controls it. Link the decisive check or state what is still unknown. For a policy minimum, cite the binding rule and its scope. If the failure is unclear, keep the highest plausible tier provisional and investigate. Reuse the rationale in review.
+
+**Example · Release tooling.** T3 · If the installer accepts an unsigned package, an untrusted publisher can execute code on user devices. Inspect signature verification and test a substituted package. A reversible change to sort the same authorised release list locally can be T1 with focused tests. Changing its shared pagination contract is at least T2.
 
 Keep the record brief. Reuse the rationale in the checkpoint. If a reclassification changes the review route, apply the new requirements before proceeding.
 
@@ -139,7 +151,7 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 **Plan the commits before coding.** For multi-component T2 or T3 work, identify the changes people could accept, test and reverse independently. Show one short line per proposed commit in dependency order, with its purpose, tier and reason, prerequisite, decisive check and review needed. Use the coding session or an authorised engineering record. Keep ticket milestones at the level of delivery outcomes. Reuse this plan for any checker. Planning adds no approval step.
 
-**Make independence visible.** A ticket’s highest tier describes its combined risk. Classify each slice separately, including the integration. If several responsibilities must ship together, name the invariant that would break in an intermediate revision. Keep everything that enables a critical effect under the same critical controls.
+**Make independence visible.** A ticket’s highest tier describes its combined risk. Classify each slice separately, including the integration. If several responsibilities must ship together, name the invariant that would break in an intermediate revision. Keep inseparable contributors to a critical effect under the same controls. A prerequisite does not automatically inherit the tier of a later change.
 
 **Example plan line.** “2 · T2 · Sort all invoices before paging (shared API) · after 1 · test ordering across two pages · independent agent review, then operator code review and approval.” For one proposed commit spanning several components, explain why that single boundary is necessary.
 
@@ -199,7 +211,7 @@ Keep the record brief. Reuse the rationale in the checkpoint. If a reclassificat
 
 **Assess the cumulative effect.** Compare related work and recent changes. Repeated exceptions, competing rules, unrelated responsibilities accumulating in one service, or small changes that repeatedly span modules can signal coupling. Check the effect on defects, dependencies, test effort, review scope and rollback. Reassess the tier if the combined impact changes.
 
-Assess each slice on its own and in combination with recent changes. Apply the higher tier to the integration and every change that creates, controls or enables the higher-risk behavior. Include earlier changes in the review if new interactions raise their risk. Separate commits alone do not establish independence.
+Assess each slice on its own and in combination with recent changes. Apply the higher tier to the integration and each part that creates, changes, bypasses or enforces the higher-risk behaviour, including changes that only do so together. Include earlier changes in the review if new interactions raise their risk. Separate commits alone do not establish independence.
 
 **Challenge the review boundary.** Before staging or presenting a patch, compare the actual diff with the plan. Do the parts protect different outcomes or need different failure checks? Could a reviewer accept one part and reasonably decline another? Can they be tested and reversed separately? Separate independently reviewable changes even at the same tier. A shared design can require several code reviews. Keep tests and essential documentation with the behaviour. File count and line count alone never decide.
 
@@ -261,14 +273,14 @@ The three display changes are independently reversible. Send one T0 summary and 
 **Mandatory human review overrides batching.** Isolate the change, reassess its tier and use the live checkpoint in section 4 if any of the following applies.
 
 - The change can communicate, publish, transact or take another external action on someone’s behalf.
-- It can expose, transfer, infer, retain or delete sensitive information.
+- It introduces or changes how sensitive information is exposed, transferred, inferred, retained or deleted.
 - It changes access or permissions.
 - It changes the meaning or ownership of stored data.
 - It changes a production model, prompt, policy, retrieval source, tool schema or approval boundary.
 - It introduces a dependency or opaque service on a critical path.
 - Failure behaviour is uncertain, testing is weak or rollback is unreliable.
 - It conflicts with documented architecture or accepted policy.
-- It contributes to a material or critical effect in combination with other changes.
+- It creates, alters or controls a material or critical effect in combination with other changes.
 
 Keep all tier requirements. If the change remains T0 or T1, use the T2 request template with the actual tier, state the trigger and wait for the relevant owner or specialist’s decision.
 
@@ -319,6 +331,10 @@ The implementing agent coordinates verification, resolves findings and explains 
 
 - **Deterministic tooling.** Run the applicable build, type checks, linting, automated tests, contract validation, dependency checks and security scans. Record passes, failures and skipped checks. Only claim coverage for cases the evidence shows were exercised. Tests can miss defects or encode incorrect assumptions.
 - **Independent reviewer.** A fresh reviewer uses the requirements, complete diff and verification evidence to challenge the logic, assumptions, architectural fit and test coverage. They look for missing behaviour, edge cases and regressions. Where relevant, they check for duplicated rules, boundary violations, obsolete paths, avoidable dependencies and future maintenance costs. They explain material findings and identify simpler solutions that meet the same requirements. Where independent AI review is required, use a separate authorised agent that did not help produce the change. The author cannot supply an independent verdict.
+
+**Challenge the tier in both directions.** During independent review, derive the minimum tier from the diff, applicable policy and combined effects. Compare it with the proposed tier. Look for overlooked critical paths, inherited labels and unrelated work. Would a separate change be independently testable and reversible, and actually make the review clearer? Keep necessary tests, documentation and inseparable controls together. Record discrepancies in the existing verdict and resolve them before proceeding. Require independent approval to lower T2 or T3.
+
+**When measurement is enabled.** Distinguish initial routing from the tier on each reviewed change. For each fully assessed, validated outcome, flag any tier set too high and any set too low separately. Both can occur. For reviews presented as T3, count independently separable purposes outside the critical change and their share of all purposes reviewed. Keep necessary tests and documentation with their purpose. Compare like work alongside missed risks and defects. Never target a tier distribution.
 - **Human reviewer.** At T2 and T3, the human operator inspects the actual diff and tests, checks the critical paths against the agreed design and weighs the consequences and residual risk. Guide their attention to the key lines and keep the full diff accessible. Release authority remains a separate decision under project policy.
 
 ### Adversarial review and finding severity

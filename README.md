@@ -2,7 +2,15 @@
 
 TRACERS helps teams ship with AI coding agents while keeping human review focused on consequential decisions.
 
-The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.26) guides the agent to handle routine work independently and explain key trade-offs before committing.
+The [SDLC standard](./index.html) sets risk tiers and review requirements. The [coding skill](./skills/tracers-sdlc/SKILL.md) (v1.0.27) guides the agent to handle routine work independently and explain key trade-offs before committing.
+
+## What changes when you add TRACERS
+
+You should notice the difference in **when the agent asks for your attention and what it brings you when it does**. Routine work moves ahead in small batches. When a technical choice could change who sees customer data or how you recover from a failed release, the agent brings you a recommendation while the design is still easy to change.
+
+Imagine replacing a search engine. An independent reviewer asks, *What happens if someone loses access to a document while the search is running?* The agent reproduces the failure, fixes it and exercises the same search a user would run. You review one focused change, with the exact lines that enforce access and the test that would catch a regression. You can challenge that implementation before the rest of the migration depends on it.
+
+The benefit lasts beyond the review. A teammate picking up the work can see why the design changed, what passed, what still needs proving in production conditions and how to roll back. The ticket shows progress without making everyone follow the engineering conversation.
 
 ## Set up your coding agent
 
@@ -80,6 +88,8 @@ A local fix becomes a design decision when the server sends one page at a time.
 | T2 · Material | Change a public API | After independent agent review, the human operator reviews the code and approves each proposed commit live. |
 | T3 · Critical | Change tenant isolation | Technical owner design approval first. The operator reviews the code as at T2, with independent critical-path and threat checks, a risk owner and a recovery plan. |
 
+**How risk is assigned.** Using a protected capability does not automatically inherit its tier. Sorting an authorised list locally can be T1. Changing the shared query contract is at least T2. Changing who can see the results is T3. The agent identifies what could fail, who could be harmed and where the code controls that outcome. Independent review challenges both missed risk and unnecessary escalation.
+
 **During development, T2 and T3 each require one human code review per proposed commit.** The operator driving the work reviews the code. Stricter project rules still apply.
 
 - **Design approval** — Are we taking the right approach? The agent recommends a direction and seeks input on unresolved consequential choices before coding. T3 requires technical owner approval.
@@ -94,11 +104,11 @@ The optional [Git compliance checker](./skills/tracers-sdlc/references/complianc
 
 ## Measure the impact
 
-The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) works independently. Measure your current workflow first or start alongside the SDLC. In **Review practice**, check whether the agent identified independent changes, followed the plan, presented the right diff, explained the decision and exercised the affected workflow. Compare the time saved with defects, missed reviews and rework. Each validated outcome counts once. Missing evidence stays unscored.
+The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.4.0) works independently. Measure your current workflow first or start alongside the SDLC. In **Review practice**, check whether the agent identified independent changes, followed the plan, presented the right diff, explained the decision and exercised the affected workflow. Under **Routing**, compare initial classification with overclassification and underclassification at review. See how much unrelated work entered T3 reviews. Read these alongside escaped risks, defects and rework. There is no target mix of tiers. Each validated outcome counts once. Missing evidence stays unscored.
 
 - **Explore** — Download the [offline interactive example](./skills/tracers-scorecard/examples/scorecard.html). Filter [128 fictional work items](./skills/tracers-scorecard/examples/records.json) by team, tier or complexity and inspect the evidence behind each result.
 - **Use** — Add the scorecard at any time with the [setup prompt](#set-up-your-coding-agent). You can also choose an approved external folder, pause or opt out. [Update installed skills](#update-installed-skills) without resetting your records.
-- **Share** — Upgrade shared readers before adding v1.3.0 events. Contributors add separate records. Rebuild the HTML and Markdown summary after merging. The [methodology](./skills/tracers-scorecard/references/methodology.md) explains timing, cost, samples and gaps. Measurement adds no approval gates.
+- **Share** — Upgrade shared readers before adding v1.4.0 events. Contributors add separate records. Rebuild the HTML and Markdown summary after merging. The [methodology](./skills/tracers-scorecard/references/methodology.md) explains timing, cost, samples and gaps. Measurement adds no approval gates.
 
 <!-- Keep the principles, loop, version and tier table aligned with the standard and skill on each revision. -->
 ## Engineering principles
@@ -108,6 +118,10 @@ The optional [TRACERS Scorecard](./skills/tracers-scorecard/SKILL.md) (v1.3.0) w
 - **Minimise the cognitive cost of human review without diminishing its depth or rigour.**
 
 - **Apply the minimum sufficient process to achieve the required level of confidence.** Reuse valid evidence and spend additional effort where uncertainty remains.
+
+- **Classify the risk introduced by the change.** The importance of the surrounding system alone does not determine the tier.
+
+- **Apply critical controls at the points where critical outcomes are determined.** Preserve the ability to develop and review surrounding functionality independently.
 
 - **Preserve user intent across delays, failures, retries and competing operations.** Protect work in progress and make the result of each action clear.
 

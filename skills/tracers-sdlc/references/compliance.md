@@ -1,4 +1,4 @@
-# Verifiable Git compliance · v1.0.26
+# Verifiable Git compliance · v1.0.27
 
 The checker compares an ordered plan with project rules and binds verification to the actual Git candidate. Use it at planning, before requesting a live decision, immediately before committing and on the resulting commit. The standalone SKILL.md still works without the script. No automatic hook is installed.
 
@@ -15,6 +15,8 @@ If automation is optional, compare the work inventory and proposed groups manual
 The post-commit check validates the tier marker or trusted linked record. It cannot evaluate whether the explanation is useful or whether an agent consulted earlier decisions. For consequential changes, the reviewer opens the cited decision, checks its scope and independently derives an expected result. Withhold a passing verdict if a material expectation remains unsupported. Keep the source, case and comparison in the existing review record.
 
 ## 1. Check the proposed commits
+
+Use the existing `reason` field for the change’s own effect. At T3 include the failure, consequence and controlling code or binding policy minimum. A prerequisite does not automatically inherit a dependent change’s tier. The checker can enforce a configured floor. Independent review must challenge both excessive and insufficient classification against the actual change.
 
 Reuse the ordered commit plan. Keep the decision, decisive check and explanation of any inseparable scope alongside it. The checker validates declared relationships. Independent review must still challenge the inventory for hidden decisions, compare intended and actual scope, and inspect evidence that the relevant interface was exercised.
 
